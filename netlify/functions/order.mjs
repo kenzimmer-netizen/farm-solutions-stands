@@ -6,7 +6,7 @@ import { getStore } from "@netlify/blobs";
 import catalog from "../../site/products.json" with { type: "json" };
 
 const RESEND_URL = process.env.RESEND_API_URL || "https://api.resend.com/emails";
-const FROM = process.env.FROM_EMAIL || "Farm Solutions <orders@farmsolutionsllc.com>";
+const FROM = process.env.FROM_EMAIL || "Farm Solutions <onboarding@resend.dev>";
 const ADMIN = process.env.ADMIN_EMAIL || "ken@zimmermanwildlife.net";
 
 const json = (status, body) =>

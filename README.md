@@ -34,7 +34,7 @@ Set these in Netlify under **Site configuration → Environment variables**:
 | Name | Value |
 |---|---|
 | `RESEND_API_KEY` | From resend.com → API Keys. **Required.** Without it, the form tells people to call. |
-| `FROM_EMAIL` | `Farm Solutions <orders@yourdomain.com>`. Must be on the domain verified in Resend. |
+| `FROM_EMAIL` | Leave unset while testing: emails come from Resend's test sender, which only delivers to the Resend account's own email. After your domain is verified in Resend, set it to `Farm Solutions <orders@yourdomain.com>`. |
 | `ADMIN_EMAIL` | Optional. Defaults to `ken@zimmermanwildlife.net`. Separate several addresses with commas. |
 
 Netlify Blobs needs no setup.
