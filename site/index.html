@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Solutions Mounting Stands</title>
+<meta name="description" content="American-made hydraulic and electric big game taxidermy mounting stands from Farm Solutions LLC. Order by February 15, 2027 for pickup at the World Taxidermy Championships in Coralville, Iowa.">
+<meta name="theme-color" content="#121314">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#order">Skip to order form</a>
+
+<header class="nav">
+  <div class="wrap navin">
+    <a class="brand" href="#top">Farm Solutions</a>
+    <nav aria-label="Main">
+      <a href="#stands">Stands</a>
+      <a href="#worldshow">World Show pickup</a>
+      <a href="#contact">Contact</a>
+      <a class="btn sm" href="#order">Order</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero band">
+    <div class="wrap herogrid">
+      <div class="herotext">
+        <h1>Mounting stands built for professional taxidermists</h1>
+        <p class="lede">Hydraulic and electric big game stands, built in Pennsylvania and sold direct to professional taxidermists.</p>
+        <div class="cta">
+          <a class="btn" href="#order">Reserve a stand</a>
+          <a class="btn ghost" href="#stands">Compare models</a>
+        </div>
+      </div>
+      <div class="plate" aria-label="World Show order details">
+        <span class="rivet tl"></span><span class="rivet tr"></span><span class="rivet bl"></span><span class="rivet br"></span>
+        <div class="plate-top"><span>Farm Solutions LLC</span><span>Made in USA</span></div>
+        <div class="plate-big">World Show pickup</div>
+        <dl class="plate-rows">
+          <div><dt>Order by</dt><dd id="deadline">February 15, 2027</dd></div>
+          <div><dt>Pick up</dt><dd>World Taxidermy Championships</dd></div>
+          <div><dt>Where</dt><dd>Coralville, Iowa</dd></div>
+          <div><dt>When</dt><dd>April 2027</dd></div>
+          <div><dt>Shipping</dt><dd>None. Trailered in, handed over in person</dd></div>
+        </dl>
+        <div class="plate-count"><b id="daysLeft">–</b><span id="daysLabel">days left to order</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="stands">
+    <div class="wrap">
+      <div class="sechead">
+        <h2>Three stands, one standard of build</h2>
+        <p>Every model is full price at checkout and picked up at the World Show.</p>
+      </div>
+      <div class="cards" id="cards"><p class="muted">Loading stands…</p></div>
+    </div>
+  </section>
+
+  <section class="band steel" id="worldshow">
+    <div class="wrap">
+      <h2>Why we hand them over at the World Show</h2>
+      <div class="three">
+        <div><h3>Built over winter</h3><p>Orders placed by February 15 are built in our Pennsylvania shop through the off-season, ready before spring.</p></div>
+        <div><h3>No freight damage</h3><p>Nothing goes on a freight truck. We load the stands on our own trailer and drive them to Coralville.</p></div>
+        <div><h3>Handed over in person</h3><p>You collect your stand from us at the Championships in April 2027, so it reaches your shop the way it left ours.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="order">
+    <div class="wrap">
+      <div class="sechead">
+        <h2>Reserve your stand</h2>
+        <p id="orderIntro">Fill in your details. We email your order number, then take you to secure payment with Stripe.</p>
+      </div>
+
+      <div id="orderArea" class="ordergrid">
+        <form id="form" novalidate>
+          <fieldset class="models">
+            <legend>Choose a stand</legend>
+            <div id="modelOpts"></div>
+            <p class="err" data-for="model"></p>
+          </fieldset>
+
+          <div class="fields">
+            <label for="name">Full name<span class="req" aria-hidden="true">*</span></label>
+            <input id="name" name="name" autocomplete="name" required>
+            <p class="err" data-for="name"></p>
+
+            <label for="email">Email<span class="req" aria-hidden="true">*</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" required>
+            <p class="err" data-for="email"></p>
+
+            <label for="phone">Phone<span class="req" aria-hidden="true">*</span></label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" required>
+            <p class="err" data-for="phone"></p>
+
+            <div class="pair">
+              <div><label for="shop">Shop or business name</label><input id="shop" name="shop" autocomplete="organization"></div>
+              <div><label for="state">State</label><input id="state" name="state" autocomplete="address-level1"></div>
+            </div>
+
+            <label for="notes">Notes for Lindsay and Joel</label>
+            <textarea id="notes" name="notes" rows="3"></textarea>
+
+            <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+
+            <label class="check"><input id="pickup" name="pickup" type="checkbox" required> <span>I will pick up my stand at the World Taxidermy Championships in Coralville, Iowa, April 2027. No shipping.</span></label>
+            <p class="err" data-for="pickup"></p>
+          </div>
+
+          <p class="formerr" id="formErr" role="alert"></p>
+          <button class="btn wide" id="submit" type="submit">Reserve and continue to payment</button>
+          <p class="fine">Payment is taken in full on Stripe's secure checkout. Your card details never touch this site.</p>
+        </form>
+
+        <aside class="summary" aria-live="polite">
+          <h3>Your order</h3>
+          <p class="sumname" id="sumName">No stand chosen yet</p>
+          <p class="sumprice" id="sumPrice">–</p>
+          <ul>
+            <li>Order number emailed to you</li>
+            <li>Paid in full at checkout</li>
+            <li>Pickup: Coralville, Iowa, April 2027</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="band contact" id="contact">
+    <div class="wrap contactgrid">
+      <div>
+        <h2>Talk to the builders</h2>
+        <p>Questions about a model or the World Show pickup? Call or email and you'll reach us directly.</p>
+      </div>
+      <dl class="cinfo">
+        <div><dt>Phone</dt><dd><a href="tel:+18147932821">814-793-2821</a></dd></div>
+        <div><dt>Email</dt><dd><a href="mailto:ken@zimmermanwildlife.net">ken@zimmermanwildlife.net</a></dd></div>
+        <div><dt>Shop</dt><dd>Pennsylvania, USA</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer class="band foot">
+  <div class="wrap footin">
+    <span class="brand">Farm Solutions</span>
+    <span>© <span id="yr">2026</span> Farm Solutions LLC · Big game mounting stands, made in the USA</span>
+  </div>
+</footer>
+
+<script src="/app.js" defer></script>
+</body>
+</html>

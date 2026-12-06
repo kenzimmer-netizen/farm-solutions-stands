@@ -1,0 +1,60 @@
+# Farm Solutions mounting stands
+
+Order site for Farm Solutions LLC's American-made big game taxidermy mounting stands. It's a static page in `site/` plus one Netlify Function (`netlify/functions/order.mjs`) that takes orders.
+
+## How an order works
+
+1. The customer picks a stand, fills in their details and confirms World Show pickup.
+2. `POST /api/order` checks the form, then assigns the next order number (`FS-2027-0001`, `FS-2027-0002`, …). The number comes from a counter in Netlify Blobs. Each number is also claimed as its own record, so no number is ever used twice.
+3. The order is saved in the `orders` Blobs store, so there's a backup copy even if an email fails.
+4. Two emails go out through Resend:
+   - **The customer** gets their order number, stand, price, pickup details and a payment button.
+   - **ken@zimmermanwildlife.net** gets the name, email, phone, shop, state, stand, order number and notes. Replying goes straight to the customer.
+5. Once the customer's email has sent, the page shows the order number and goes to that stand's Stripe payment link after 4 seconds. The link carries `client_reference_id=<order number>` and `prefilled_email`, so each Stripe payment shows the order number.
+6. After **February 15, 2027 at 11:59 pm Eastern** the form is replaced with an "ordering closed" message, and the server refuses new orders.
+
+## What to edit
+
+All product content lives in **`site/products.json`**. The page and the order function both read it.
+
+| Field | What it is |
+|---|---|
+| `stripeLink` | Paste each stand's Stripe Payment Link (`https://buy.stripe.com/...`). Until a link is set, that stand's confirmation says a payment link will follow. |
+| `photo` | Path to the photo, such as `/img/deluxe-hydraulic.jpg`. Put the image files in `site/img/`. JPEG about 1600×1200 (4:3) works best. |
+| `specs` | Spec rows, such as `[{"label":"Lift capacity","value":"…"}]`. They show on the card once added. |
+| `summary`, `price` | Card text and price. The price shown in emails comes from here too. |
+| `orderDeadline` | When ordering closes (UTC). `2027-02-16T05:00:00Z` is Feb 15, 11:59 pm Eastern. |
+
+**Important:** in each Stripe Payment Link, set the price to match `price`, turn on "Collect phone" if you like, and set the confirmation page to show a message (or redirect back to the site).
+
+## Netlify environment variables
+
+Set these in Netlify under **Site configuration → Environment variables**:
+
+| Name | Value |
+|---|---|
+| `RESEND_API_KEY` | From resend.com → API Keys. **Required.** Without it, the form tells people to call. |
+| `FROM_EMAIL` | `Farm Solutions <orders@yourdomain.com>`. Must be on the domain verified in Resend. |
+| `ADMIN_EMAIL` | Optional. Defaults to `ken@zimmermanwildlife.net`. Separate several addresses with commas. |
+
+Netlify Blobs needs no setup.
+
+## Deploy
+
+1. Push this repo to GitHub.
+2. In Netlify: **Add new site → Import an existing project → GitHub**, then pick the repo. The build settings come from `netlify.toml` (publish `site`, functions `netlify/functions`), so leave the build command empty.
+3. Add the environment variables above, then **Deploys → Trigger deploy**.
+4. Every push to `main` deploys automatically from then on.
+
+## Domain (GoDaddy DNS)
+
+1. Netlify: **Domain management → Add a domain** and enter it. Netlify lists the DNS records to add.
+2. GoDaddy DNS: add the `A` record for `@` and the `CNAME` for `www` that Netlify shows. Netlify issues HTTPS automatically.
+3. Resend: **Domains → Add domain** (the same domain). Add the SPF, DKIM and MX records it lists in GoDaddy, then click Verify.
+
+## Run locally
+
+```bash
+npm install
+npx netlify-cli dev
+```
