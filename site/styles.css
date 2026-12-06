@@ -76,6 +76,9 @@ img{max-width:100%;display:block}
 .specs li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .specs span{color:var(--soft)}
 .card .btn{margin-top:auto}
+.badge.limited{color:#fff;background:#3a2a22;border-color:#7a4a32}
+.opt.off{opacity:.55;cursor:not-allowed}
+.opt.off:hover{border-color:var(--line)}
 
 .steel{background:var(--panel);border-block:1px solid var(--line)}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:32px}

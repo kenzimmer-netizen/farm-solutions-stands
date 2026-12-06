@@ -5,6 +5,7 @@
   $("#yr").textContent = new Date().getFullYear();
 
   let catalog = null;
+  let avail = {}; // model id -> false when it has stopped taking orders
 
   function countdown() {
     const ms = Date.parse(catalog.orderDeadline) - Date.now();
@@ -30,16 +31,18 @@
           <div class="price">${money(p.price)}</div>
           <p>${esc(p.summary)}</p>
           ${p.specs && p.specs.length ? `<ul class="specs">${p.specs.map((s) => `<li><span>${esc(s.label)}</span><b>${esc(s.value)}</b></li>`).join("")}</ul>` : ""}
-          <a class="btn" href="#order" data-pick="${esc(p.id)}">Order this stand</a>
+          ${avail[p.id] === false
+            ? `<span class="badge limited">Limited availability</span><a class="btn ghost" href="#contact">Ask about availability</a>`
+            : `<a class="btn" href="#order" data-pick="${esc(p.id)}">Order this stand</a>`}
         </div>
       </article>`).join("");
   }
 
   function modelOptions() {
     $("#modelOpts").innerHTML = catalog.products.map((p) => `
-      <label class="opt">
-        <input type="radio" name="model" value="${esc(p.id)}" required>
-        <span><b>${esc(p.name)}</b><small>${esc(p.power)}</small></span>
+      <label class="opt${avail[p.id] === false ? " off" : ""}">
+        <input type="radio" name="model" value="${esc(p.id)}" required${avail[p.id] === false ? " disabled" : ""}>
+        <span><b>${esc(p.name)}</b><small>${avail[p.id] === false ? "Limited availability" : esc(p.power)}</small></span>
         <span class="p">${money(p.price)}</span>
       </label>`).join("");
   }
@@ -51,14 +54,16 @@
     $("#sumPrice").textContent = p ? money(p.price) : "–";
   }
 
-  function closed() {
+  function closed(full) {
     $("#orderIntro").textContent = "";
     $("#orderArea").innerHTML = `<div class="closed">
       <h3>Ordering is closed for the World Show</h3>
-      <p>Orders for pickup at the ${esc(catalog.pickup)} closed on ${esc(catalog.orderDeadlineLabel)}.</p>
+      <p>${full
+        ? `Every stand for pickup at the ${esc(catalog.pickup)} has been reserved.`
+        : `Orders for pickup at the ${esc(catalog.pickup)} closed on ${esc(catalog.orderDeadlineLabel)}.`}</p>
       <p>Contact us about future availability: call <a href="tel:+18147932821">${esc(catalog.phone)}</a> or email <a href="mailto:${esc(catalog.email)}">${esc(catalog.email)}</a>.</p>
       <a class="btn ghost" href="#contact">Contact us</a></div>`;
-    document.querySelectorAll("[data-pick]").forEach((a) => { a.textContent = "Ask about availability"; a.href = "#contact"; a.removeAttribute("data-pick"); });
+    document.querySelectorAll("[data-pick]").forEach((a) => { a.textContent = "Ask about availability"; a.href = "#contact"; a.classList.add("ghost"); a.removeAttribute("data-pick"); });
     document.querySelectorAll('.nav a.btn, .cta a.btn:first-child').forEach((a) => { a.textContent = "Contact us"; a.href = "#contact"; });
   }
 
@@ -84,6 +89,7 @@
     $("#orderArea").innerHTML = `<div class="done" tabindex="-1" id="done">
       <h3>Your stand is reserved</h3>
       <div class="num">${esc(r.orderNumber)}</div>
+      <p><b>Payment must be completed within 48 hours to hold your spot.</b></p>
       <p>We emailed your order number and stand model to <b>${esc(email)}</b>. If it isn't in your inbox in a few minutes, check spam.</p>
       ${r.paymentUrl
         ? `<p id="redir">Taking you to secure payment for the ${esc(r.product)}…</p><a class="btn" href="${esc(r.paymentUrl)}">Continue to payment</a>`
@@ -114,6 +120,10 @@
       const r = await res.json().catch(() => ({}));
       if (res.ok && r.ok) return success(r, d.email.trim());
       if (res.status === 410) return closed();
+      if (res.status === 409 && r.models) {
+        await applyAvailability({ models: r.models, open: Object.values(r.models).some(Boolean) });
+        if (!document.querySelector("#form")) return;
+      }
       showErrors(r.errors || {});
       $("#formErr").textContent = r.error || `Something went wrong. Call ${catalog.phone} to order.`;
     } catch {
@@ -130,9 +140,21 @@
     if (r) { r.checked = true; summary(); }
   });
 
+  // Re-render cards and options from availability; close the form if nothing is left.
+  async function applyAvailability(a) {
+    avail = a.models || {};
+    const picked = document.querySelector('input[name="model"]:checked')?.value;
+    cards();
+    if (a.open === false) return closed(true);
+    modelOptions();
+    const again = picked && avail[picked] !== false && document.querySelector(`input[name="model"][value="${CSS.escape(picked)}"]`);
+    if (again) again.checked = true;
+    summary();
+  }
+
   fetch("/products.json")
     .then((r) => r.json())
-    .then((c) => {
+    .then(async (c) => {
       catalog = c;
       cards();
       modelOptions();
@@ -140,6 +162,14 @@
       if (!open) return closed();
       $("#modelOpts").addEventListener("change", summary);
       $("#form").addEventListener("submit", submit);
+      // Availability is checked again by the server on submit, so a failed check here just leaves everything open.
+      try {
+        const r = await fetch("/api/order", { cache: "no-store" });
+        if (r.ok) {
+          const a = await r.json();
+          if (!a.closed) await applyAvailability(a);
+        }
+      } catch {}
     })
     .catch(() => {
       $("#cards").innerHTML = `<p class="muted">Stand details didn't load. Refresh the page, or call 814-793-2821.</p>`;

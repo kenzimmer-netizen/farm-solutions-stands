@@ -1,13 +1,14 @@
-// POST /api/order
-// Validates the order form, assigns the next order number (FS-2027-0001, ...),
-// stores the order, emails the customer and the shop, and returns the Stripe
-// payment link for the chosen stand.
+// GET  /api/order  -> which stands are still open (never the numbers left)
+// POST /api/order  -> validates the order form, checks availability, assigns the
+// next order number (FS-2027-0001, ...), stores the order, emails the customer
+// and the shop, and returns the Stripe payment link for the chosen stand.
 import { getStore } from "@netlify/blobs";
 import catalog from "../../site/products.json" with { type: "json" };
 
 const RESEND_URL = process.env.RESEND_API_URL || "https://api.resend.com/emails";
 const FROM = process.env.FROM_EMAIL || "Farm Solutions <onboarding@resend.dev>";
-const ADMIN = process.env.ADMIN_EMAIL || "ken@zimmermanwildlife.net";
+const ADMIN = process.env.ADMIN_EMAIL || "ken@zimmermanwildlife.net"; // internal only, never shown to customers
+const REPLY_TO = process.env.REPLY_TO_EMAIL || catalog.email;
 
 const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -37,6 +38,27 @@ function validate(d) {
   if (!o.pickup) errors.pickup = "Confirm you will pick up at the World Show.";
   return { o, errors };
 }
+
+// Soft cap: count the orders on record (every reservation counts, paid or not).
+// catalog.totalLimit caps all stands together; a product's optional "limit" caps that model.
+async function availability() {
+  const store = getStore({ name: "orders", consistency: "strong" });
+  const { blobs } = await store.list();
+  const counts = {};
+  let total = 0;
+  for (const b of blobs) {
+    const o = await store.get(b.key, { type: "json" });
+    if (!o || !o.model) continue;
+    counts[o.model] = (counts[o.model] || 0) + 1;
+    total++;
+  }
+  const full = catalog.totalLimit > 0 && total >= catalog.totalLimit;
+  const models = {};
+  for (const p of catalog.products) models[p.id] = !full && !(p.limit > 0 && (counts[p.id] || 0) >= p.limit);
+  return { models, open: Object.values(models).some(Boolean) };
+}
+
+const isClosed = () => Date.now() > Date.parse(catalog.orderDeadline);
 
 // Sequential counter with a compare-and-swap so two orders never share a number.
 async function nextOrderNumber() {
@@ -96,6 +118,15 @@ const rows = (pairs) =>
     .join("")}</table>`;
 
 export default async (req) => {
+  if (req.method === "GET") {
+    if (isClosed()) return json(200, { closed: true, open: false, models: {} });
+    try {
+      return json(200, { closed: false, ...(await availability()) });
+    } catch (e) {
+      console.error("availability", e);
+      return json(503, { error: "Availability unknown." });
+    }
+  }
   if (req.method !== "POST") return json(405, { error: "Method not allowed." });
 
   let d;
@@ -108,7 +139,7 @@ export default async (req) => {
   // Honeypot: real people never fill this hidden field.
   if (d.website) return json(200, { ok: true, orderNumber: "", paymentUrl: "" });
 
-  if (Date.now() > Date.parse(catalog.orderDeadline))
+  if (isClosed())
     return json(410, { error: `Ordering for the World Show closed ${catalog.orderDeadlineLabel}. Call ${catalog.phone} about future availability.` });
 
   const { o, errors } = validate(d);
@@ -117,6 +148,19 @@ export default async (req) => {
   if (!process.env.RESEND_API_KEY) return json(500, { error: `Ordering is not switched on yet. Call ${catalog.phone} to order.` });
 
   const product = catalog.products.find((p) => p.id === o.model);
+  try {
+    const av = await availability();
+    if (!av.models[product.id])
+      return json(409, {
+        error: `The ${product.name} has limited availability and isn't taking new World Show orders. Call ${catalog.phone} or email ${catalog.email}.`,
+        soldOut: true,
+        models: av.models,
+      });
+  } catch (e) {
+    console.error("availability", e);
+    return json(503, { error: `We couldn't check availability. Try again, or call ${catalog.phone}.` });
+  }
+
   let orderNumber;
   try {
     orderNumber = await nextOrderNumber();
@@ -138,15 +182,16 @@ export default async (req) => {
 
   const customer = {
     to: [o.email],
-    reply_to: ADMIN,
+    reply_to: REPLY_TO,
     subject: `Order ${orderNumber}: ${product.name}`,
     html: wrap(
-      `Thanks, ${esc(o.name.split(" ")[0])}. Your stand is reserved.`,
-      `<p style="font-size:15px;line-height:1.5;margin:0 0 16px">We've recorded your order. Keep this email; bring your order number to pickup.</p>${rows(details)}
+      `Thanks, ${esc(o.name.split(" ")[0])}.`,
+      `<p style="font-size:16px;line-height:1.5;margin:0 0 12px;font-weight:bold">Your stand is reserved. Payment must be completed within 48 hours to hold your spot.</p>
+      <p style="font-size:15px;line-height:1.5;margin:0 0 16px">Keep this email and bring your order number to pickup.</p>${rows(details)}
       ${pay ? `<p style="margin:22px 0"><a href="${esc(pay)}" style="background:#e8551c;color:#fff;text-decoration:none;padding:12px 20px;font-weight:bold;display:inline-block">Complete payment</a></p><p style="font-size:13px;color:#555">If you already paid, you're all set. You'll get a separate receipt from Stripe.</p>` : `<p style="font-size:15px;line-height:1.5">We'll send your payment link shortly.</p>`}
       <p style="font-size:15px;line-height:1.5">Questions? Reply to this email or call ${esc(catalog.phone)}.</p>`
     ),
-    text: `Thanks, ${o.name}. Your stand is reserved.\n\nOrder number: ${orderNumber}\nStand: ${product.name}\nPrice: ${money(product.price)}\nPickup: ${catalog.pickup}\n\n${pay ? `Complete payment: ${pay}\n\n` : ""}Questions? Reply or call ${catalog.phone}.`,
+    text: `Thanks, ${o.name}.\n\nYour stand is reserved. Payment must be completed within 48 hours to hold your spot.\n\nOrder number: ${orderNumber}\nStand: ${product.name}\nPrice: ${money(product.price)}\nPickup: ${catalog.pickup}\n\n${pay ? `Complete payment: ${pay}\n\n` : ""}Questions? Reply or call ${catalog.phone}.`,
   };
 
   const admin = {

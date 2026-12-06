@@ -1,11 +1,12 @@
 {
   "company": "Farm Solutions LLC",
   "phone": "814-793-2821",
-  "email": "ken@zimmermanwildlife.net",
+  "email": "orders@farmsolutionllc.com",
   "location": "Pennsylvania, USA",
   "orderPrefix": "FS-2027-",
   "orderDeadline": "2027-02-16T05:00:00Z",
   "orderDeadlineLabel": "February 15, 2027",
+  "totalLimit": 10,
   "pickup": "World Taxidermy Championships, Coralville, Iowa, April 2027",
   "products": [
     {
