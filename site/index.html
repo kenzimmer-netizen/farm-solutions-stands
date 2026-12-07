@@ -60,7 +60,7 @@
     <div class="wrap">
       <div class="sechead">
         <h2>Three stands, one standard of build</h2>
-        <p id="standsNote">Every model is full price at checkout and picked up at the World Show.</p>
+        <p id="standsNote">Every model is full price at checkout. Pick it up at the World Show, or have it shipped to your shop.</p>
       </div>
       <div class="cards" id="cards"><p class="muted">Loading stands…</p></div>
     </div>
@@ -98,6 +98,19 @@
             <legend>Choose a stand</legend>
             <div id="modelOpts"></div>
             <p class="err" data-for="model"></p>
+          </fieldset>
+
+          <fieldset class="models" id="deliveryWrap">
+            <legend>Pickup or shipping?</legend>
+            <label class="opt">
+              <input type="radio" name="delivery" value="worldshow">
+              <span><b>Pick up at the World Show</b><small>I'll collect my stand at the World Taxidermy Championships in Coralville, Iowa, April 2027. No shipping cost.</small></span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="delivery" value="standard">
+              <span><b>Ship it to me</b><small>Not going to the World Show? We ship it to your shop. Longer lead time; shipping is quoted when your stand is crated and paid then.</small></span>
+            </label>
+            <p class="err" data-for="delivery"></p>
           </fieldset>
 
           <div class="fields">
@@ -139,10 +152,6 @@
 
             <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 
-            <div id="pickupWrap">
-              <label class="check"><input id="pickup" name="pickup" type="checkbox" required> <span>I will pick up my stand at the World Taxidermy Championships in Coralville, Iowa, April 2027. No shipping.</span></label>
-              <p class="err" data-for="pickup"></p>
-            </div>
           </div>
 
           <p class="formerr" id="formErr" role="alert"></p>

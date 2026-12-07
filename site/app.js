@@ -141,9 +141,6 @@
       $("#orderTitle").textContent = "Order your stand";
       $("#orderIntro").textContent = "Fill in your details and shipping address. We email your order number, then take you to secure payment with Stripe.";
       $("#standsNote").textContent = "Stand price is paid in full at checkout. Shipping is quoted and paid separately when your stand is crated.";
-      $("#sumWhere").textContent = "Shipped to you, extended lead time";
-      if (!$("#sumShip")) $("#sumList").insertAdjacentHTML("beforeend", "<li id=\"sumShip\">Shipping quoted when crated, paid separately</li>");
-      $("#submit").textContent = "Order and continue to payment";
       $("#plateTitle").textContent = "Order with shipping";
       $("#plateRows").innerHTML = [
         ["World Show", reason === "full" ? "Fully reserved" : "Orders closed"],
@@ -155,25 +152,44 @@
       document.querySelector(".plate").setAttribute("aria-label", "Order details");
       const cta = document.querySelector(".cta a.btn");
       if (cta) cta.textContent = "Order a stand";
-      if (!$("#shipState").value) $("#shipState").value = $("#state").value;
     }
     $("#notice").hidden = !std;
-    $("#shipWrap").hidden = !std;
-    $("#pickupWrap").hidden = std;
-    $("#stateWrap").hidden = std;
+    $("#deliveryWrap").hidden = std;
     $("#worldshow").hidden = std;
     $("#navWS").hidden = std;
     $("#plateCount").hidden = std;
     cards();
     modelOptions();
+    applyDelivery();
   }
 
-  const FIELDS = ["name", "email", "phone", "pickup", "address1", "city", "shipState", "zip"];
+  // Which delivery this order uses: the customer's choice while World Show pickup is open,
+  // otherwise always shipping. null = not chosen yet.
+  function delivery() {
+    if (mode === "standard") return "standard";
+    return document.querySelector('input[name="delivery"]:checked')?.value || null;
+  }
+
+  // Show the address fields and shipping wording only for shipped orders.
+  function applyDelivery() {
+    const del = delivery();
+    const ship = del === "standard";
+    $("#shipWrap").hidden = !ship;
+    $("#stateWrap").hidden = ship;
+    $("#sumWhere").textContent = ship ? "Shipped to you, extended lead time" : del === "worldshow" ? "Pickup: Coralville, Iowa, April 2027" : "Pickup at the World Show or shipped";
+    $("#sumShip")?.remove();
+    if (ship) $("#sumList").insertAdjacentHTML("beforeend", "<li id=\"sumShip\">Shipping quoted when crated, paid separately</li>");
+    $("#submit").textContent = ship ? "Order and continue to payment" : "Reserve and continue to payment";
+    if (ship && !$("#shipState").value) $("#shipState").value = $("#state").value;
+  }
+
+  const FIELDS = ["name", "email", "phone", "address1", "city", "shipState", "zip"];
   function showErrors(errors = {}) {
     document.querySelectorAll(".err").forEach((e) => { e.textContent = errors[e.dataset.for] || ""; });
     FIELDS.forEach((f) => $("#" + f).setAttribute("aria-invalid", errors[f] ? "true" : "false"));
     const first = Object.keys(errors)[0];
-    if (first) (first === "model" ? document.querySelector('input[name="model"]:not(:disabled)') : $("#" + first))?.focus();
+    if (first) (first === "model" ? document.querySelector('input[name="model"]:not(:disabled)')
+      : first === "delivery" ? document.querySelector('input[name="delivery"]') : $("#" + first))?.focus();
   }
 
   function check(d) {
@@ -182,9 +198,8 @@
     if (d.name.trim().length < 2) e.name = "Enter your full name.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email.trim())) e.email = "Enter a valid email address.";
     if (d.phone.replace(/\D/g, "").length < 10) e.phone = "Enter a phone number with area code.";
-    if (d.fulfillment === "worldshow") {
-      if (!d.pickup) e.pickup = "Confirm you will pick up at the World Show.";
-    } else {
+    if (!d.fulfillment) e.delivery = "Choose World Show pickup or shipping.";
+    else if (d.fulfillment === "standard") {
       if (d.address1.trim().length < 3) e.address1 = "Enter the street address.";
       if (d.city.trim().length < 2) e.city = "Enter the city.";
       if (d.state.trim().length < 2) e.shipState = "Enter the state.";
@@ -215,12 +230,13 @@
   async function submit(ev) {
     ev.preventDefault();
     const f = ev.target.elements;
-    const std = mode === "standard";
+    const del = delivery();
+    const std = del === "standard";
     const d = {
-      fulfillment: mode,
+      fulfillment: del,
       model: f.model.value, name: f.name.value, email: f.email.value, phone: f.phone.value,
       shop: f.shop.value, state: std ? f.shipState.value : f.state.value, notes: f.notes.value, website: f.website.value,
-      pickup: !std && f.pickup.checked,
+      pickup: del === "worldshow",
       address1: std ? f.address1.value : "", address2: std ? f.address2.value : "", city: std ? f.city.value : "", zip: std ? f.zip.value : "",
     };
     $("#formErr").textContent = "";
@@ -242,7 +258,9 @@
         $("#formErr").textContent = r.error;
         return;
       }
-      showErrors(r.errors || {});
+      const errs = { ...(r.errors || {}) };
+      if (errs.pickup) { errs.delivery = errs.pickup; delete errs.pickup; }
+      showErrors(errs);
       $("#formErr").textContent = r.error || `Something went wrong. Call ${catalog.phone} to order.`;
     } catch {
       $("#formErr").textContent = `We couldn't reach the order system. Check your connection, or call ${catalog.phone}.`;
@@ -271,6 +289,7 @@
     .then(async (c) => {
       catalog = c;
       $("#modelOpts").addEventListener("change", summary);
+      $("#deliveryWrap").addEventListener("change", () => { applyDelivery(); showErrors({}); });
       $("#form").addEventListener("submit", submit);
       const before = countdown();
       setMode(before ? "worldshow" : "standard", before ? null : "deadline");

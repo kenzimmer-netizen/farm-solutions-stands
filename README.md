@@ -4,7 +4,7 @@ Order site for Farm Solutions LLC's American-made big game taxidermy mounting st
 
 ## How an order works
 
-1. The customer picks a stand, fills in their details and confirms World Show pickup.
+1. The customer picks a stand and chooses **Pick up at the World Show** or **Ship it to me** (shipping asks for an address), then fills in their details. Shipped orders are always open and never count toward the World Show cap.
 2. `POST /api/order` checks the form, then assigns the next order number (`FS-2027-0001`, `FS-2027-0002`, …). The number comes from a counter in Netlify Blobs. Each number is also claimed as its own record, so no number is ever used twice.
 3. The order is saved in the `orders` Blobs store, so there's a backup copy even if an email fails.
 4. Two emails go out through Resend:

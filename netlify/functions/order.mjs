@@ -171,28 +171,27 @@ export default async (req) => {
     return json(503, { error: `We couldn't check availability. Try again, or call ${catalog.phone}.` });
   }
   const asked = d.fulfillment === "standard" ? "standard" : "worldshow";
-  // The page showed one kind of form but the site now takes the other (deadline passed or cap reached).
-  if (asked !== cur.mode)
+  // Shipped orders are always open. World Show pickup only while the server says so
+  // (if the deadline passed or the cap filled after the page loaded, switch the form to shipping).
+  if (asked === "worldshow" && cur.mode !== "worldshow")
     return json(409, {
-      error: cur.mode === "standard"
-        ? "World Show orders just closed. We've switched the form to standard shipping; check your details and submit again."
-        : "World Show pickup is open again. Please refresh the page.",
+      error: "World Show orders just closed. We've switched the form to standard shipping; check your details and submit again.",
       ...cur,
     });
 
-  const { o, errors } = validate(d, cur.mode);
+  const { o, errors } = validate(d, asked);
   if (Object.keys(errors).length) return json(422, { error: "Please fix the highlighted fields.", errors });
 
   if (!process.env.RESEND_API_KEY) return json(500, { error: `Ordering is not switched on yet. Call ${catalog.phone} to order.` });
 
   const product = catalog.products.find((p) => p.id === o.model);
-  if (cur.mode === "worldshow" && !cur.models[product.id])
+  if (asked === "worldshow" && !cur.models[product.id])
     return json(409, {
       error: `The ${product.name} has limited availability and isn't taking new World Show orders. Call ${catalog.phone} or email ${catalog.email}.`,
       soldOut: true,
       ...cur,
     });
-  const ws = cur.mode === "worldshow";
+  const ws = asked === "worldshow";
   const shipTo = [o.address1, o.address2, `${o.city}, ${o.state} ${o.zip}`].filter(Boolean).join(", ");
 
   let orderNumber;
@@ -275,7 +274,7 @@ export default async (req) => {
     });
   }
 
-  return json(200, { ok: true, orderNumber, product: product.name, paymentUrl: pay, fulfillment: cur.mode });
+  return json(200, { ok: true, orderNumber, product: product.name, paymentUrl: pay, fulfillment: asked });
 };
 
 export const config = { path: "/api/order" };
