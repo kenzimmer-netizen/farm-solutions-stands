@@ -223,14 +223,15 @@ export default async (req) => {
         ? `<p style="font-size:16px;line-height:1.5;margin:0 0 12px;font-weight:bold">Your stand is reserved. Payment must be completed within 48 hours to hold your spot.</p>
       <p style="font-size:15px;line-height:1.5;margin:0 0 16px">Keep this email and bring your order number to pickup.</p>`
         : `<p style="font-size:16px;line-height:1.5;margin:0 0 12px;font-weight:bold">Your order is in. Your stand will be shipped to the address below.</p>
-      <p style="font-size:15px;line-height:1.5;margin:0 0 16px">Lead time is longer than for our World Show batch, because your stand is built after those orders. We'll be in touch with an estimated ship date. Keep this email for your order number.</p>`) +
+      <p style="font-size:15px;line-height:1.5;margin:0 0 12px">Lead time is longer than for our World Show batch, because your stand is built after those orders.</p>
+      <p style="font-size:15px;line-height:1.5;margin:0 0 16px">Shipping is not included in the stand price. When your stand is crated and ready to ship, we'll send you a shipping quote, and shipping is paid at that time. Keep this email for your order number.</p>`) +
       `${rows(details)}
       ${pay ? `<p style="margin:22px 0"><a href="${esc(pay)}" style="background:#e8551c;color:#fff;text-decoration:none;padding:12px 20px;font-weight:bold;display:inline-block">Complete payment</a></p><p style="font-size:13px;color:#555">If you already paid, you're all set. You'll get a separate receipt from Stripe.</p>` : `<p style="font-size:15px;line-height:1.5">We'll send your payment link shortly.</p>`}
       <p style="font-size:15px;line-height:1.5">Questions? Reply to this email or call ${esc(catalog.phone)}.</p>`
     ),
     text: `Thanks, ${o.name}.\n\n${ws
       ? "Your stand is reserved. Payment must be completed within 48 hours to hold your spot."
-      : "Your order is in. Your stand will be shipped to the address below. Lead time is longer than for our World Show batch, because your stand is built after those orders. We'll be in touch with an estimated ship date."}\n\nOrder number: ${orderNumber}\nStand: ${product.name}\nPrice: ${money(product.price)}\n${ws ? "Pickup: " + catalog.pickup : "Ship to: " + shipTo}\n\n${pay ? `Complete payment: ${pay}\n\n` : ""}Questions? Reply or call ${catalog.phone}.`,
+      : "Your order is in. Your stand will be shipped to the address below. Lead time is longer than for our World Show batch, because your stand is built after those orders.\n\nShipping is not included in the stand price. When your stand is crated and ready to ship, we\'ll send you a shipping quote, and shipping is paid at that time."}\n\nOrder number: ${orderNumber}\nStand: ${product.name}\nPrice: ${money(product.price)}\n${ws ? "Pickup: " + catalog.pickup : "Ship to: " + shipTo}\n\n${pay ? `Complete payment: ${pay}\n\n` : ""}Questions? Reply or call ${catalog.phone}.`,
   };
 
   const admin = {
@@ -247,8 +248,8 @@ export default async (req) => {
         ["Shop", o.shop || "–"],
         ["State", o.state || "–"],
         ["Stand", product.name],
-        ["Price", money(product.price)],
-        ws ? ["Fulfillment", "World Show pickup, Coralville IA (confirmed)"] : ["Fulfillment", "SHIP, extended lead time"],
+        ["Price", money(product.price) + (ws ? "" : " (stand only)")],
+        ws ? ["Fulfillment", "World Show pickup, Coralville IA (confirmed)"] : ["Fulfillment", "SHIP, extended lead time. Send the customer a shipping quote when crated."],
         ...(ws ? [] : [["Ship to", shipTo]]),
         ["Notes", o.notes || "–"],
         ["Received", new Date().toLocaleString("en-US", { timeZone: "America/New_York" }) + " ET"],

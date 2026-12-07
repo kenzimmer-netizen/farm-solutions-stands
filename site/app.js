@@ -64,15 +64,17 @@
       $("#notice").innerHTML = `<b>Now taking shipped orders</b>${esc(notice)}`;
       $("#orderTitle").textContent = "Order your stand";
       $("#orderIntro").textContent = "Fill in your details and shipping address. We email your order number, then take you to secure payment with Stripe.";
-      $("#standsNote").textContent = "Every model is full price at checkout and shipped to your shop.";
-      $("#sumList").lastElementChild.textContent = "Shipped to you, extended lead time";
+      $("#standsNote").textContent = "Stand price is paid in full at checkout. Shipping is quoted and paid separately when your stand is crated.";
+      $("#sumWhere").textContent = "Shipped to you, extended lead time";
+      if (!$("#sumShip")) $("#sumList").insertAdjacentHTML("beforeend", "<li id=\"sumShip\">Shipping quoted when crated, paid separately</li>");
       $("#submit").textContent = "Order and continue to payment";
       $("#plateTitle").textContent = "Order with shipping";
       $("#plateRows").innerHTML = [
         ["World Show", reason === "full" ? "Fully reserved" : "Orders closed"],
         ["Delivery", "Shipped to your shop"],
         ["Lead time", "Extended, built after the World Show batch"],
-        ["Payment", "In full at checkout"],
+        ["Payment", "Stand in full at checkout"],
+        ["Shipping cost", "Quoted when crated, paid then"],
       ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
       document.querySelector(".plate").setAttribute("aria-label", "Order details");
       const cta = document.querySelector(".cta a.btn");
@@ -123,7 +125,7 @@
       <div class="num">${esc(r.orderNumber)}</div>
       ${ws
         ? `<p><b>Payment must be completed within 48 hours to hold your spot.</b></p>`
-        : `<p><b>Your stand will be shipped to you. Lead time is longer than for our World Show batch; we'll be in touch with an estimated ship date.</b></p>`}
+        : `<p><b>Your stand will be shipped to you. Lead time is longer than for our World Show batch.</b></p><p>Shipping isn't included in the stand price. When your stand is crated and ready to ship, we'll send you a shipping quote, and shipping is paid at that time.</p>`}
       <p>We emailed your order number and stand model to <b>${esc(email)}</b>. If it isn't in your inbox in a few minutes, check spam.</p>
       ${r.paymentUrl
         ? `<p id="redir">Taking you to secure payment for the ${esc(r.product)}…</p><a class="btn" href="${esc(r.paymentUrl)}">Continue to payment</a>`
