@@ -33,6 +33,11 @@ All product content lives in **`site/products.json`**. The page and the order fu
 
 **Important:** in each Stripe Payment Link, set the price to match `price`, turn on "Collect phone" if you like, and set the confirmation page to show a message (or redirect back to the site).
 
+## FAQ and owner's manual
+
+- The FAQ on the site comes from `site/faq.json`.
+- The owner's manual (`site/owners-manual.pdf` and `.html`) is built from `site/products.json` and `site/faq.json`. After changing either file, rebuild it with `node scripts/build-manual.mjs` (needs Playwright with Chromium), then commit the new PDF.
+
 ## Netlify environment variables
 
 Set these in Netlify under **Site configuration → Environment variables**:

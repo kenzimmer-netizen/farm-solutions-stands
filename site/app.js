@@ -35,7 +35,7 @@
           <h3>${esc(p.name)}</h3>
           <div class="price">${money(p.price)}</div>
           <p>${esc(p.summary)}</p>
-          ${p.specs && p.specs.length ? `<ul class="specs">${p.specs.map((s) => `<li><span>${esc(s.label)}</span><b>${esc(s.value)}</b></li>`).join("")}</ul>` : ""}
+          ${p.specs && p.specs.length ? `<ul class="specs">${p.specs.slice(0, 2).map((s) => `<li><span>${esc(s.label)}</span><b>${esc(s.value)}</b></li>`).join("")}</ul>` : ""}
           ${avail[p.id] === false ? `<span class="badge limited">Limited availability</span>` : ""}
           ${hasMore(p)
             ? `<div class="cbtns"><button class="btn ghost" type="button" data-detail="${esc(p.id)}">Details</button>${orderBtn(p)}</div>`
@@ -258,6 +258,14 @@
     if (r && !r.disabled) { r.checked = true; summary(); }
   });
 
+  fetch("/faq.json")
+    .then((r) => r.json())
+    .then((groups) => {
+      $("#faqList").innerHTML = groups.map((g) => `<div class="faqgroup"><h3>${esc(g.group)}</h3>${g.items.map((i) =>
+        `<details><summary>${esc(i.q)}</summary>${i.a.map((t) => `<p>${esc(t)}</p>`).join("")}</details>`).join("")}</div>`).join("");
+    })
+    .catch(() => { $("#faqList").innerHTML = `<p class="muted">Questions? Call 814-793-2821.</p>`; });
+
   fetch("/products.json")
     .then((r) => r.json())
     .then(async (c) => {
@@ -278,4 +286,10 @@
     .catch(() => {
       $("#cards").innerHTML = `<p class="muted">Stand details didn't load. Refresh the page, or call 814-793-2821.</p>`;
     });
+}
+
+// Respect reduced-motion settings: don't autoplay the World Show video.
+if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const v = document.querySelector(".wsvideo video");
+  if (v) { v.removeAttribute("autoplay"); v.pause(); v.controls = true; }
 }

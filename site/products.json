@@ -16,7 +16,32 @@
       "power": "Electric",
       "summary": "Electric-powered mounting stand on casters, sized for deer, caribou, elk and similar game.",
       "photo": "/img/midsize/photo-2-sm.jpg",
-      "specs": [],
+      "specs": [
+        {
+          "label": "Capacity",
+          "value": "800 lb"
+        },
+        {
+          "label": "Power",
+          "value": "Electric"
+        },
+        {
+          "label": "Lift",
+          "value": "UP/DOWN buttons"
+        },
+        {
+          "label": "Tilt",
+          "value": "Dedicated tilt buttons"
+        },
+        {
+          "label": "Best for",
+          "value": "Deer, caribou, elk and similar"
+        },
+        {
+          "label": "Warranty",
+          "value": "1 year, motor and actuators"
+        }
+      ],
       "stripeLink": "https://buy.stripe.com/fZuaEZ8ahbe12GEcCHgYU03",
       "details": "",
       "media": [
@@ -76,11 +101,61 @@
       "price": 4280,
       "power": "Electric",
       "summary": "Heavy-duty electric-powered mounting stand on casters, built for the largest game.",
-      "photo": "",
-      "specs": [],
+      "photo": "/img/big-game-electric/video-2.jpg",
+      "specs": [
+        {
+          "label": "Capacity",
+          "value": "2,000 lb"
+        },
+        {
+          "label": "Power",
+          "value": "Electric"
+        },
+        {
+          "label": "Lift",
+          "value": "UP/DOWN buttons"
+        },
+        {
+          "label": "Tilt",
+          "value": "Dedicated tilt buttons"
+        },
+        {
+          "label": "Best for",
+          "value": "Moose, buffalo and similar"
+        },
+        {
+          "label": "Warranty",
+          "value": "1 year, motor and actuators"
+        }
+      ],
       "stripeLink": "https://buy.stripe.com/cNi14p8ah4PD80Y9qvgYU04",
       "details": "",
-      "media": []
+      "media": [
+        {
+          "type": "video",
+          "label": "Video 1",
+          "src": "/img/big-game-electric/video-1.mp4",
+          "poster": "/img/big-game-electric/video-1.jpg"
+        },
+        {
+          "type": "video",
+          "label": "Video 2",
+          "src": "/img/big-game-electric/video-2.mp4",
+          "poster": "/img/big-game-electric/video-2.jpg"
+        },
+        {
+          "type": "video",
+          "label": "Video 3",
+          "src": "/img/big-game-electric/video-3.mp4",
+          "poster": "/img/big-game-electric/video-3.jpg"
+        },
+        {
+          "type": "video",
+          "label": "Video 4",
+          "src": "/img/big-game-electric/video-4.mp4",
+          "poster": "/img/big-game-electric/video-4.jpg"
+        }
+      ]
     },
     {
       "id": "deluxe-hydraulic-big-game",
@@ -88,11 +163,67 @@
       "price": 4290,
       "power": "Hydraulic",
       "summary": "Premium hydraulic lift system with hydraulic tilt for ultimate positioning control.",
-      "photo": "",
-      "specs": [],
+      "photo": "/img/hydraulic/video-1.jpg",
+      "specs": [
+        {
+          "label": "Capacity",
+          "value": "2,000 lb"
+        },
+        {
+          "label": "Power",
+          "value": "Battery hydraulic"
+        },
+        {
+          "label": "Lift",
+          "value": "UP/DOWN buttons"
+        },
+        {
+          "label": "Tilt",
+          "value": "Momentary button with UP/DOWN"
+        },
+        {
+          "label": "Best for",
+          "value": "Moose, buffalo and similar"
+        },
+        {
+          "label": "Warranty",
+          "value": "1 year, pump and cylinders"
+        }
+      ],
       "stripeLink": "https://buy.stripe.com/14A14paipdm9gxugSXgYU05",
       "details": "",
-      "media": []
+      "media": [
+        {
+          "type": "video",
+          "label": "Video 1",
+          "src": "/img/hydraulic/video-1.mp4",
+          "poster": "/img/hydraulic/video-1.jpg"
+        },
+        {
+          "type": "video",
+          "label": "Video 2",
+          "src": "/img/hydraulic/video-2.mp4",
+          "poster": "/img/hydraulic/video-2.jpg"
+        },
+        {
+          "type": "video",
+          "label": "Video 3",
+          "src": "/img/hydraulic/video-3.mp4",
+          "poster": "/img/hydraulic/video-3.jpg"
+        },
+        {
+          "type": "video",
+          "label": "Video 4",
+          "src": "/img/hydraulic/video-4.mp4",
+          "poster": "/img/hydraulic/video-4.jpg"
+        },
+        {
+          "type": "video",
+          "label": "Video 5",
+          "src": "/img/hydraulic/video-5.mp4",
+          "poster": "/img/hydraulic/video-5.jpg"
+        }
+      ]
     }
   ]
 }
