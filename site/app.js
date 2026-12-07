@@ -121,10 +121,10 @@
     const ws = r.fulfillment !== "standard";
     $("#orderIntro").textContent = "";
     $("#orderArea").innerHTML = `<div class="done" tabindex="-1" id="done">
-      <h3>${ws ? "Your stand is reserved" : "Your order is in"}</h3>
+      <h3>${ws ? "Complete your payment" : "Your order is in"}</h3>
       <div class="num">${esc(r.orderNumber)}</div>
       ${ws
-        ? `<p><b>Payment must be completed within 48 hours to hold your spot.</b></p>`
+        ? `<p><b>Your spot is not confirmed until payment is complete. Complete your payment now to secure your stand.</b></p>`
         : `<p><b>Your stand will be shipped to you. Lead time is longer than for our World Show batch.</b></p><p>Shipping isn't included in the stand price. When your stand is crated and ready to ship, we'll send you a shipping quote, and shipping is paid at that time.</p>`}
       <p>We emailed your order number and stand model to <b>${esc(email)}</b>. If it isn't in your inbox in a few minutes, check spam.</p>
       ${r.paymentUrl

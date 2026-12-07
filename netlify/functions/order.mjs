@@ -221,7 +221,7 @@ export default async (req) => {
     html: wrap(
       `Thanks, ${esc(o.name.split(" ")[0])}.`,
       (ws
-        ? `<p style="font-size:16px;line-height:1.5;margin:0 0 12px;font-weight:bold">Your stand is reserved. Payment must be completed within 48 hours to hold your spot.</p>
+        ? `<p style="font-size:16px;line-height:1.5;margin:0 0 12px;font-weight:bold">Your spot is not confirmed until payment is complete. Complete your payment now to secure your stand.</p>
       <p style="font-size:15px;line-height:1.5;margin:0 0 16px">Keep this email and bring your order number to pickup.</p>`
         : `<p style="font-size:16px;line-height:1.5;margin:0 0 12px;font-weight:bold">Your order is in. Your stand will be shipped to the address below.</p>
       <p style="font-size:15px;line-height:1.5;margin:0 0 12px">Lead time is longer than for our World Show batch, because your stand is built after those orders.</p>
@@ -231,7 +231,7 @@ export default async (req) => {
       <p style="font-size:15px;line-height:1.5">Questions? Reply to this email or call ${esc(catalog.phone)}.</p>`
     ),
     text: `Thanks, ${o.name}.\n\n${ws
-      ? "Your stand is reserved. Payment must be completed within 48 hours to hold your spot."
+      ? "Your spot is not confirmed until payment is complete. Complete your payment now to secure your stand."
       : "Your order is in. Your stand will be shipped to the address below. Lead time is longer than for our World Show batch, because your stand is built after those orders.\n\nShipping is not included in the stand price. When your stand is crated and ready to ship, we\'ll send you a shipping quote, and shipping is paid at that time."}\n\nOrder number: ${orderNumber}\nStand: ${product.name}\nPrice: ${money(product.price)}\n${ws ? "Pickup: " + catalog.pickup : "Ship to: " + shipTo}\n\n${pay ? `Complete payment: ${pay}\n\n` : ""}Questions? Reply or call ${catalog.phone}.`,
   };
 
