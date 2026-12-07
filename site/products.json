@@ -111,7 +111,7 @@
       "price": 4280,
       "power": "Electric",
       "summary": "Heavy-duty electric lift and tilt on casters for moose, buffalo and the largest game. Mount heavy game by yourself.",
-      "photo": "/img/big-game-electric/video-2.jpg",
+      "photo": "/img/big-game-electric/photo-1-sm.jpg",
       "specs": [
         {
           "label": "Capacity",
@@ -149,6 +149,24 @@
       "stripeLink": "https://buy.stripe.com/cNi14p8ah4PD80Y9qvgYU04",
       "details": "Mount moose, buffalo and the largest game, up to 2,000 lb, by yourself. The electric lift does the heavy lifting, raising the mount into position with no extra help needed.\n\nRoll the stand around the shop on its casters with the mounted game still on it. When you're ready to work, put it in its stationary position: the base sits flat on the floor so the stand can't slide while you're working on it.\n\nThe tilt feature gets you the right angle for mounting and for finishing work. Separate buttons for lift and for tilt make each adjustment easy to control.\n\nFabricated from steel in our Pennsylvania shop.",
       "media": [
+        {
+          "type": "photo",
+          "label": "Photo 1",
+          "src": "/img/big-game-electric/photo-1.jpg",
+          "thumb": "/img/big-game-electric/photo-1-sm.jpg"
+        },
+        {
+          "type": "photo",
+          "label": "Photo 2",
+          "src": "/img/big-game-electric/photo-2.jpg",
+          "thumb": "/img/big-game-electric/photo-2-sm.jpg"
+        },
+        {
+          "type": "photo",
+          "label": "Photo 3",
+          "src": "/img/big-game-electric/photo-3.jpg",
+          "thumb": "/img/big-game-electric/photo-3-sm.jpg"
+        },
         {
           "type": "video",
           "label": "Video 1",
