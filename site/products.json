@@ -42,8 +42,16 @@
           "value": "36 inches"
         },
         {
+          "label": "Mobility",
+          "value": "Adjustable: mobile or stationary"
+        },
+        {
           "label": "Casters",
           "value": "Heavy-duty (included)"
+        },
+        {
+          "label": "Caster plate",
+          "value": "Adjustable"
         },
         {
           "label": "Construction",
@@ -138,8 +146,16 @@
           "value": "43 inches"
         },
         {
+          "label": "Mobility",
+          "value": "Adjustable: mobile or stationary"
+        },
+        {
           "label": "Casters",
           "value": "Heavy-duty (included)"
+        },
+        {
+          "label": "Caster plate",
+          "value": "Adjustable"
         },
         {
           "label": "Construction",
