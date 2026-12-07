@@ -34,8 +34,16 @@
           "value": "Electric, dedicated tilt buttons"
         },
         {
+          "label": "Base dimensions",
+          "value": "2 ft × 2 ft"
+        },
+        {
+          "label": "Height",
+          "value": "36 inches"
+        },
+        {
           "label": "Casters",
-          "value": "Included"
+          "value": "Heavy-duty (included)"
         },
         {
           "label": "Construction",
@@ -43,7 +51,7 @@
         },
         {
           "label": "Best for",
-          "value": "Deer, caribou, elk and similar"
+          "value": "Deer, caribou, elk"
         },
         {
           "label": "Warranty",
@@ -198,8 +206,16 @@
           "value": "Hydraulic, tilt button with UP/DOWN"
         },
         {
+          "label": "Mobility",
+          "value": "Adjustable: mobile or stationary"
+        },
+        {
           "label": "Casters",
           "value": "Heavy-duty (included)"
+        },
+        {
+          "label": "Caster plate",
+          "value": "Adjustable"
         },
         {
           "label": "Construction",
