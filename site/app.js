@@ -17,22 +17,98 @@
     return ms > 0;
   }
 
+  const hasMore = (p) => (p.media && p.media.length) || p.details || (p.specs && p.specs.length);
+  const orderBtn = (p) => avail[p.id] === false
+    ? `<a class="btn ghost" href="#contact" data-close>Ask about availability</a>`
+    : `<a class="btn" href="#order" data-pick="${esc(p.id)}" data-close>Order this stand</a>`;
+
   function cards() {
-    $("#cards").innerHTML = catalog.products.map((p) => `
+    $("#cards").innerHTML = catalog.products.map((p) => {
+      const n = (p.media || []).length;
+      return `
       <article class="card">
-        <div class="photo">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy" width="800" height="600">` : `<span class="none">Product photo</span>`}</div>
+        <div class="photo">${p.photo
+          ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy" width="640" height="850">${n ? `<button type="button" data-detail="${esc(p.id)}" aria-label="See all photos and videos of the ${esc(p.name)}"></button><span class="mcount">${n} photos &amp; videos</span>` : ""}`
+          : `<span class="none">Product photo</span>`}</div>
         <div class="cbody">
           <span class="badge">${esc(p.power)}</span>
           <h3>${esc(p.name)}</h3>
           <div class="price">${money(p.price)}</div>
           <p>${esc(p.summary)}</p>
           ${p.specs && p.specs.length ? `<ul class="specs">${p.specs.map((s) => `<li><span>${esc(s.label)}</span><b>${esc(s.value)}</b></li>`).join("")}</ul>` : ""}
-          ${avail[p.id] === false
-            ? `<span class="badge limited">Limited availability</span><a class="btn ghost" href="#contact">Ask about availability</a>`
-            : `<a class="btn" href="#order" data-pick="${esc(p.id)}">Order this stand</a>`}
+          ${avail[p.id] === false ? `<span class="badge limited">Limited availability</span>` : ""}
+          ${hasMore(p)
+            ? `<div class="cbtns"><button class="btn ghost" type="button" data-detail="${esc(p.id)}">Details</button>${orderBtn(p)}</div>`
+            : orderBtn(p)}
         </div>
-      </article>`).join("");
+      </article>`;
+    }).join("");
   }
+
+  // Details window: every photo and video (numbered), description, specs, order button.
+  const dlg = $("#detail");
+  const track = $("#dTrack");
+  let idx = 0;
+
+  function openDetail(id, start = 0) {
+    const p = catalog.products.find((x) => x.id === id);
+    if (!p) return;
+    const m = p.media || [];
+    $("#dTitle").textContent = p.name;
+    $("#dPrice").textContent = money(p.price);
+    track.innerHTML = m.length
+      ? m.map((x, i) => `<figure class="slide" data-i="${i}">${x.type === "video"
+          ? `<video src="${esc(x.src)}" poster="${esc(x.poster || "")}" controls playsinline preload="none"></video>`
+          : `<img src="${esc(x.src)}" alt="${esc(p.name)}, ${esc(x.label)}" loading="lazy">`}<figcaption class="slabel">${esc(x.label)}</figcaption></figure>`).join("")
+      : `<div class="slide"><span class="none">Photos coming soon</span></div>`;
+    $("#dThumbs").innerHTML = m.map((x, i) => `<button type="button" data-go="${i}" aria-label="Show ${esc(x.label)}"><img src="${esc(x.thumb || x.poster || x.src)}" alt="" loading="lazy"><span>${esc(x.label)}</span></button>`).join("");
+    $("#dThumbs").hidden = m.length < 2;
+    $("#dPrev").hidden = $("#dNext").hidden = m.length < 2;
+    const paras = [p.summary, ...(p.details || "").split(/\n\s*\n/)].filter((t) => t && t.trim());
+    $("#dBody").innerHTML = `<div>${paras.map((t) => `<p>${esc(t)}</p>`).join("")}
+        ${p.specs && p.specs.length
+          ? `<ul class="specs">${p.specs.map((s) => `<li><span>${esc(s.label)}</span><b>${esc(s.value)}</b></li>`).join("")}</ul>`
+          : `<p class="muted">Full specifications coming soon. Call ${esc(catalog.phone)} with any questions.</p>`}</div>
+      <div class="dside"><span class="badge">${esc(p.power)}</span>${avail[p.id] === false ? `<span class="badge limited">Limited availability</span>` : ""}${orderBtn(p)}
+        <p class="muted">Questions? Call <a href="tel:+18147932821">${esc(catalog.phone)}</a>.</p></div>`;
+    dlg.showModal();
+    track.scrollLeft = start * track.clientWidth;
+    setIdx(start);
+  }
+
+  function setIdx(i) {
+    idx = i;
+    document.querySelectorAll("#dThumbs button").forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
+    track.querySelectorAll("video").forEach((v, k) => { if (v.closest(".slide").dataset.i != i) v.pause(); });
+  }
+  function go(i) {
+    const n = track.children.length;
+    if (!n) return;
+    i = (i + n) % n;
+    track.scrollTo({ left: i * track.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    setIdx(i);
+  }
+  let scrollT;
+  track.addEventListener("scroll", () => {
+    clearTimeout(scrollT);
+    scrollT = setTimeout(() => setIdx(Math.round(track.scrollLeft / Math.max(1, track.clientWidth))), 120);
+  });
+  $("#dPrev").addEventListener("click", () => go(idx - 1));
+  $("#dNext").addEventListener("click", () => go(idx + 1));
+  $("#dThumbs").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) go(+b.dataset.go); });
+  $("#dClose").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "VIDEO") return;
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(idx - 1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); go(idx + 1); }
+  });
+  dlg.addEventListener("close", () => track.querySelectorAll("video").forEach((v) => v.pause()));
+  document.addEventListener("click", (e) => {
+    const d = e.target.closest("[data-detail]");
+    if (d) return openDetail(d.dataset.detail);
+    if (e.target.closest("[data-close]") && dlg.open) dlg.close();
+  });
 
   function modelOptions() {
     const picked = document.querySelector('input[name="model"]:checked')?.value;

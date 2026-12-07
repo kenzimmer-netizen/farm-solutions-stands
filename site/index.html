@@ -171,6 +171,20 @@
   </section>
 </main>
 
+<dialog id="detail" aria-labelledby="dTitle">
+  <div class="dhead">
+    <div><h2 id="dTitle"></h2><span class="dprice" id="dPrice"></span></div>
+    <button class="dclose" id="dClose" type="button" aria-label="Close details">×</button>
+  </div>
+  <div class="gal">
+    <div class="track" id="dTrack" tabindex="0" aria-label="Photos and videos"></div>
+    <button class="gnav prev" id="dPrev" type="button" aria-label="Previous">‹</button>
+    <button class="gnav next" id="dNext" type="button" aria-label="Next">›</button>
+  </div>
+  <div class="thumbs" id="dThumbs"></div>
+  <div class="dbody" id="dBody"></div>
+</dialog>
+
 <footer class="band foot">
   <div class="wrap footin">
     <span class="brand"><span class="logo"><img src="/img/logo.png" alt="" width="37" height="40" loading="lazy"></span>Farm Solutions</span>

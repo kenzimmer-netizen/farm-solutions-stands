@@ -10,34 +10,89 @@
   "pickup": "World Taxidermy Championships, Coralville, Iowa, April 2027",
   "products": [
     {
-      "id": "deluxe-hydraulic-big-game",
-      "name": "Deluxe Hydraulic Big Game Stand",
-      "price": 4290,
-      "power": "Hydraulic",
-      "summary": "Premium hydraulic lift system with hydraulic tilt for ultimate positioning control.",
-      "photo": "",
-      "specs": [],
-      "stripeLink": "https://buy.stripe.com/14A14paipdm9gxugSXgYU05"
-    },
-    {
       "id": "electric-deluxe-midsize",
-      "name": "Electric Deluxe Midsize Stand",
+      "name": "Deluxe Mid Sized Electric",
       "price": 3800,
       "power": "Electric",
       "summary": "Electric-powered mounting stand on casters, sized for deer, caribou, elk and similar game.",
-      "photo": "",
+      "photo": "/img/midsize/photo-2-sm.jpg",
       "specs": [],
-      "stripeLink": "https://buy.stripe.com/fZuaEZ8ahbe12GEcCHgYU03"
+      "stripeLink": "https://buy.stripe.com/fZuaEZ8ahbe12GEcCHgYU03",
+      "details": "",
+      "media": [
+        {
+          "type": "photo",
+          "label": "Photo 1",
+          "src": "/img/midsize/photo-1.jpg",
+          "thumb": "/img/midsize/photo-1-sm.jpg"
+        },
+        {
+          "type": "photo",
+          "label": "Photo 2",
+          "src": "/img/midsize/photo-2.jpg",
+          "thumb": "/img/midsize/photo-2-sm.jpg"
+        },
+        {
+          "type": "photo",
+          "label": "Photo 3",
+          "src": "/img/midsize/photo-3.jpg",
+          "thumb": "/img/midsize/photo-3-sm.jpg"
+        },
+        {
+          "type": "video",
+          "label": "Video 1",
+          "src": "/img/midsize/video-1.mp4",
+          "poster": "/img/midsize/video-1.jpg"
+        },
+        {
+          "type": "video",
+          "label": "Video 2",
+          "src": "/img/midsize/video-2.mp4",
+          "poster": "/img/midsize/video-2.jpg"
+        },
+        {
+          "type": "video",
+          "label": "Video 3",
+          "src": "/img/midsize/video-3.mp4",
+          "poster": "/img/midsize/video-3.jpg"
+        },
+        {
+          "type": "video",
+          "label": "Video 4",
+          "src": "/img/midsize/video-4.mp4",
+          "poster": "/img/midsize/video-4.jpg"
+        },
+        {
+          "type": "video",
+          "label": "Video 5",
+          "src": "/img/midsize/video-5.mp4",
+          "poster": "/img/midsize/video-5.jpg"
+        }
+      ]
     },
     {
       "id": "electric-deluxe-big-game",
-      "name": "Electric Deluxe Big Game Stand",
+      "name": "Deluxe Big Game Electric",
       "price": 4280,
       "power": "Electric",
       "summary": "Heavy-duty electric-powered mounting stand on casters, built for the largest game.",
       "photo": "",
       "specs": [],
-      "stripeLink": "https://buy.stripe.com/cNi14p8ah4PD80Y9qvgYU04"
+      "stripeLink": "https://buy.stripe.com/cNi14p8ah4PD80Y9qvgYU04",
+      "details": "",
+      "media": []
+    },
+    {
+      "id": "deluxe-hydraulic-big-game",
+      "name": "Deluxe Big Game Hydraulic",
+      "price": 4290,
+      "power": "Hydraulic",
+      "summary": "Premium hydraulic lift system with hydraulic tilt for ultimate positioning control.",
+      "photo": "",
+      "specs": [],
+      "stripeLink": "https://buy.stripe.com/14A14paipdm9gxugSXgYU05",
+      "details": "",
+      "media": []
     }
   ]
 }
