@@ -322,6 +322,12 @@
           "label": "Video 10",
           "src": "/img/hydraulic/video-10.mp4",
           "poster": "/img/hydraulic/video-10.jpg"
+        },
+        {
+          "type": "video",
+          "label": "Video 11",
+          "src": "/img/hydraulic/video-11.mp4",
+          "poster": "/img/hydraulic/video-11.jpg"
         }
       ]
     }
