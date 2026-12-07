@@ -109,7 +109,7 @@
       {
         "q": "Can I cancel my order?",
         "a": [
-          "Orders cancelled before the stand ships receive a full refund minus a processing fee. Once a stand has shipped, it cannot be cancelled."
+          "Orders cancelled before the stand ships or is picked up at the World Show receive a full refund minus a processing fee. Once a stand has shipped or been picked up, it cannot be cancelled."
         ]
       }
     ]
