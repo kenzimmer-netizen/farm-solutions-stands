@@ -11,8 +11,8 @@ Order site for Farm Solutions LLC's American-made big game taxidermy mounting st
    - **The customer** gets their order number, stand, price, pickup details, the line "Payment must be completed within 48 hours to hold your spot", and a payment button. Replies go to orders@farmsolutionllc.com.
    - **The internal order inbox** (`ADMIN_EMAIL`, never shown to customers) gets the name, email, phone, shop, state, stand, order number and notes. Replying goes straight to the customer.
 5. Once the customer's email has sent, the page shows the order number and goes to that stand's Stripe payment link after 4 seconds. The link carries `client_reference_id=<order number>` and `prefilled_email`, so each Stripe payment shows the order number.
-6. **Soft cap:** once `totalLimit` (10) stands are reserved across all models, every card shows "Limited availability" and the form closes. A product's optional `limit` closes just that model. Every reservation counts, paid or not; the remaining number is never shown. To release an unpaid reservation, delete its record from the `orders` store in Netlify (Blobs).
-7. After **February 15, 2027 at 11:59 pm Eastern** the form is replaced with an "ordering closed" message, and the server refuses new orders.
+6. **World Show cap:** once `totalLimit` (15) World Show stands are reserved across all models, World Show ordering ends. A product's optional `limit` closes just that model for World Show pickup (its card shows "Limited availability"). Every World Show reservation counts, paid or not; the remaining number is never shown. To release an unpaid reservation, delete its record from the `orders` store in Netlify (Blobs).
+7. **Standard (shipped) orders:** after **February 15, 2027 at 11:59 pm Eastern**, or once the World Show cap is reached, the form switches to standard shipping: no pickup checkbox, a required shipping address, and a notice that World Show orders are closed. The customer email says the stand will be shipped with a longer lead time than the World Show batch, without the 48-hour line. The order copy's subject says SHIPPED and includes the address. Shipped orders are not capped.
 
 ## What to edit
 
@@ -24,7 +24,7 @@ All product content lives in **`site/products.json`**. The page and the order fu
 | `photo` | Path to the photo, such as `/img/deluxe-hydraulic.jpg`. Put the image files in `site/img/`. JPEG about 1600×1200 (4:3) works best. |
 | `specs` | Spec rows, such as `[{"label":"Lift capacity","value":"…"}]`. They show on the card once added. |
 | `summary`, `price` | Card text and price. The price shown in emails comes from here too. |
-| `totalLimit` | Total stands across all models before ordering closes (10). |
+| `totalLimit` | World Show stands across all models before World Show ordering ends (15). Shipped orders don't count. |
 | `limit` (per product, optional) | Cap for one model. Leave it out for no per-model cap. |
 | `email` | Contact email shown on the site and used as the reply-to on customer emails. |
 | `orderDeadline` | When ordering closes (UTC). `2027-02-16T05:00:00Z` is Feb 15, 11:59 pm Eastern. |

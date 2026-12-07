@@ -19,7 +19,7 @@
     <a class="brand" href="#top">Farm Solutions</a>
     <nav aria-label="Main">
       <a href="#stands">Stands</a>
-      <a href="#worldshow">World Show pickup</a>
+      <a href="#worldshow" id="navWS">World Show pickup</a>
       <a href="#contact">Contact</a>
       <a class="btn sm" href="#order">Order</a>
     </nav>
@@ -40,15 +40,15 @@
       <div class="plate" aria-label="World Show order details">
         <span class="rivet tl"></span><span class="rivet tr"></span><span class="rivet bl"></span><span class="rivet br"></span>
         <div class="plate-top"><span>Farm Solutions LLC</span><span>Made in USA</span></div>
-        <div class="plate-big">World Show pickup</div>
-        <dl class="plate-rows">
+        <div class="plate-big" id="plateTitle">World Show pickup</div>
+        <dl class="plate-rows" id="plateRows">
           <div><dt>Order by</dt><dd id="deadline">February 15, 2027</dd></div>
           <div><dt>Pick up</dt><dd>World Taxidermy Championships</dd></div>
           <div><dt>Where</dt><dd>Coralville, Iowa</dd></div>
           <div><dt>When</dt><dd>April 2027</dd></div>
           <div><dt>Shipping</dt><dd>None. Trailered in, handed over in person</dd></div>
         </dl>
-        <div class="plate-count"><b id="daysLeft">–</b><span id="daysLabel">days left to order</span></div>
+        <div class="plate-count" id="plateCount"><b id="daysLeft">–</b><span id="daysLabel">days left to order</span></div>
       </div>
     </div>
   </section>
@@ -57,7 +57,7 @@
     <div class="wrap">
       <div class="sechead">
         <h2>Three stands, one standard of build</h2>
-        <p>Every model is full price at checkout and picked up at the World Show.</p>
+        <p id="standsNote">Every model is full price at checkout and picked up at the World Show.</p>
       </div>
       <div class="cards" id="cards"><p class="muted">Loading stands…</p></div>
     </div>
@@ -77,12 +77,13 @@
   <section class="band" id="order">
     <div class="wrap">
       <div class="sechead">
-        <h2>Reserve your stand</h2>
+        <h2 id="orderTitle">Reserve your stand</h2>
         <p id="orderIntro">Fill in your details. We email your order number, then take you to secure payment with Stripe.</p>
       </div>
 
       <div id="orderArea" class="ordergrid">
         <form id="form" novalidate>
+          <p class="notice" id="notice" hidden></p>
           <fieldset class="models">
             <legend>Choose a stand</legend>
             <div id="modelOpts"></div>
@@ -104,7 +105,23 @@
 
             <div class="pair">
               <div><label for="shop">Shop or business name</label><input id="shop" name="shop" autocomplete="organization"></div>
-              <div><label for="state">State</label><input id="state" name="state" autocomplete="address-level1"></div>
+              <div id="stateWrap"><label for="state">State</label><input id="state" name="state" autocomplete="address-level1"></div>
+            </div>
+
+            <div id="shipWrap" hidden>
+              <h4 class="subhead">Shipping address</h4>
+              <label for="address1">Street address<span class="req" aria-hidden="true">*</span></label>
+              <input id="address1" name="address1" autocomplete="address-line1">
+              <p class="err" data-for="address1"></p>
+              <label for="address2">Apt, suite or unit</label>
+              <input id="address2" name="address2" autocomplete="address-line2">
+              <label for="city">City<span class="req" aria-hidden="true">*</span></label>
+              <input id="city" name="city" autocomplete="address-level2">
+              <p class="err" data-for="city"></p>
+              <div class="pair">
+                <div><label for="shipState">State<span class="req" aria-hidden="true">*</span></label><input id="shipState" name="shipState" autocomplete="address-level1"><p class="err" data-for="shipState"></p></div>
+                <div><label for="zip">ZIP code<span class="req" aria-hidden="true">*</span></label><input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code"><p class="err" data-for="zip"></p></div>
+              </div>
             </div>
 
             <label for="notes">Notes for Lindsay and Joel</label>
@@ -112,8 +129,10 @@
 
             <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 
-            <label class="check"><input id="pickup" name="pickup" type="checkbox" required> <span>I will pick up my stand at the World Taxidermy Championships in Coralville, Iowa, April 2027. No shipping.</span></label>
-            <p class="err" data-for="pickup"></p>
+            <div id="pickupWrap">
+              <label class="check"><input id="pickup" name="pickup" type="checkbox" required> <span>I will pick up my stand at the World Taxidermy Championships in Coralville, Iowa, April 2027. No shipping.</span></label>
+              <p class="err" data-for="pickup"></p>
+            </div>
           </div>
 
           <p class="formerr" id="formErr" role="alert"></p>
@@ -125,7 +144,7 @@
           <h3>Your order</h3>
           <p class="sumname" id="sumName">No stand chosen yet</p>
           <p class="sumprice" id="sumPrice">–</p>
-          <ul>
+          <ul id="sumList">
             <li>Order number emailed to you</li>
             <li>Paid in full at checkout</li>
             <li>Pickup: Coralville, Iowa, April 2027</li>

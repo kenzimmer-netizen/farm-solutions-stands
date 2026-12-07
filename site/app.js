@@ -5,19 +5,15 @@
   $("#yr").textContent = new Date().getFullYear();
 
   let catalog = null;
-  let avail = {}; // model id -> false when it has stopped taking orders
+  let mode = "worldshow"; // "worldshow" (pickup, capped, until the deadline) or "standard" (shipped)
+  let avail = {}; // model id -> false when it has stopped taking World Show orders
 
   function countdown() {
     const ms = Date.parse(catalog.orderDeadline) - Date.now();
     const days = Math.ceil(ms / 86400000);
     $("#deadline").textContent = catalog.orderDeadlineLabel;
-    if (ms <= 0) {
-      $("#daysLeft").textContent = "Closed";
-      $("#daysLabel").textContent = "for this year's World Show";
-    } else {
-      $("#daysLeft").textContent = days;
-      $("#daysLabel").textContent = days === 1 ? "day left to order" : "days left to order";
-    }
+    $("#daysLeft").textContent = days;
+    $("#daysLabel").textContent = days === 1 ? "day left to order" : "days left to order";
     return ms > 0;
   }
 
@@ -39,12 +35,14 @@
   }
 
   function modelOptions() {
+    const picked = document.querySelector('input[name="model"]:checked')?.value;
     $("#modelOpts").innerHTML = catalog.products.map((p) => `
       <label class="opt${avail[p.id] === false ? " off" : ""}">
-        <input type="radio" name="model" value="${esc(p.id)}" required${avail[p.id] === false ? " disabled" : ""}>
+        <input type="radio" name="model" value="${esc(p.id)}" required${avail[p.id] === false ? " disabled" : ""}${picked === p.id && avail[p.id] !== false ? " checked" : ""}>
         <span><b>${esc(p.name)}</b><small>${avail[p.id] === false ? "Limited availability" : esc(p.power)}</small></span>
         <span class="p">${money(p.price)}</span>
       </label>`).join("");
+    summary();
   }
 
   function summary() {
@@ -54,24 +52,50 @@
     $("#sumPrice").textContent = p ? money(p.price) : "–";
   }
 
-  function closed(full) {
-    $("#orderIntro").textContent = "";
-    $("#orderArea").innerHTML = `<div class="closed">
-      <h3>Ordering is closed for the World Show</h3>
-      <p>${full
-        ? `Every stand for pickup at the ${esc(catalog.pickup)} has been reserved.`
-        : `Orders for pickup at the ${esc(catalog.pickup)} closed on ${esc(catalog.orderDeadlineLabel)}.`}</p>
-      <p>Contact us about future availability: call <a href="tel:+18147932821">${esc(catalog.phone)}</a> or email <a href="mailto:${esc(catalog.email)}">${esc(catalog.email)}</a>.</p>
-      <a class="btn ghost" href="#contact">Contact us</a></div>`;
-    document.querySelectorAll("[data-pick]").forEach((a) => { a.textContent = "Ask about availability"; a.href = "#contact"; a.classList.add("ghost"); a.removeAttribute("data-pick"); });
-    document.querySelectorAll('.nav a.btn, .cta a.btn:first-child').forEach((a) => { a.textContent = "Contact us"; a.href = "#contact"; });
+  // Switch the whole page between World Show pickup and standard shipping.
+  function setMode(next, reason, models) {
+    mode = next;
+    avail = next === "worldshow" ? models || {} : {};
+    const std = next === "standard";
+    if (std) {
+      const notice = reason === "full"
+        ? "World Show pickup is fully reserved, but we are still taking orders with standard shipping and extended lead time."
+        : "World Show orders are closed, but we are still taking orders with standard shipping and extended lead time.";
+      $("#notice").innerHTML = `<b>Now taking shipped orders</b>${esc(notice)}`;
+      $("#orderTitle").textContent = "Order your stand";
+      $("#orderIntro").textContent = "Fill in your details and shipping address. We email your order number, then take you to secure payment with Stripe.";
+      $("#standsNote").textContent = "Every model is full price at checkout and shipped to your shop.";
+      $("#sumList").lastElementChild.textContent = "Shipped to you, extended lead time";
+      $("#submit").textContent = "Order and continue to payment";
+      $("#plateTitle").textContent = "Order with shipping";
+      $("#plateRows").innerHTML = [
+        ["World Show", reason === "full" ? "Fully reserved" : "Orders closed"],
+        ["Delivery", "Shipped to your shop"],
+        ["Lead time", "Extended, built after the World Show batch"],
+        ["Payment", "In full at checkout"],
+      ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+      document.querySelector(".plate").setAttribute("aria-label", "Order details");
+      const cta = document.querySelector(".cta a.btn");
+      if (cta) cta.textContent = "Order a stand";
+      if (!$("#shipState").value) $("#shipState").value = $("#state").value;
+    }
+    $("#notice").hidden = !std;
+    $("#shipWrap").hidden = !std;
+    $("#pickupWrap").hidden = std;
+    $("#stateWrap").hidden = std;
+    $("#worldshow").hidden = std;
+    $("#navWS").hidden = std;
+    $("#plateCount").hidden = std;
+    cards();
+    modelOptions();
   }
 
+  const FIELDS = ["name", "email", "phone", "pickup", "address1", "city", "shipState", "zip"];
   function showErrors(errors = {}) {
     document.querySelectorAll(".err").forEach((e) => { e.textContent = errors[e.dataset.for] || ""; });
-    ["name", "email", "phone", "pickup"].forEach((f) => $("#" + f).setAttribute("aria-invalid", errors[f] ? "true" : "false"));
+    FIELDS.forEach((f) => $("#" + f).setAttribute("aria-invalid", errors[f] ? "true" : "false"));
     const first = Object.keys(errors)[0];
-    if (first) (first === "model" ? document.querySelector('input[name="model"]') : $("#" + first))?.focus();
+    if (first) (first === "model" ? document.querySelector('input[name="model"]:not(:disabled)') : $("#" + first))?.focus();
   }
 
   function check(d) {
@@ -80,16 +104,26 @@
     if (d.name.trim().length < 2) e.name = "Enter your full name.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email.trim())) e.email = "Enter a valid email address.";
     if (d.phone.replace(/\D/g, "").length < 10) e.phone = "Enter a phone number with area code.";
-    if (!d.pickup) e.pickup = "Confirm you will pick up at the World Show.";
+    if (d.fulfillment === "worldshow") {
+      if (!d.pickup) e.pickup = "Confirm you will pick up at the World Show.";
+    } else {
+      if (d.address1.trim().length < 3) e.address1 = "Enter the street address.";
+      if (d.city.trim().length < 2) e.city = "Enter the city.";
+      if (d.state.trim().length < 2) e.shipState = "Enter the state.";
+      if (!/^\d{5}(-\d{4})?$/.test(d.zip.trim())) e.zip = "Enter a 5-digit ZIP code.";
+    }
     return e;
   }
 
   function success(r, email) {
+    const ws = r.fulfillment !== "standard";
     $("#orderIntro").textContent = "";
     $("#orderArea").innerHTML = `<div class="done" tabindex="-1" id="done">
-      <h3>Your stand is reserved</h3>
+      <h3>${ws ? "Your stand is reserved" : "Your order is in"}</h3>
       <div class="num">${esc(r.orderNumber)}</div>
-      <p><b>Payment must be completed within 48 hours to hold your spot.</b></p>
+      ${ws
+        ? `<p><b>Payment must be completed within 48 hours to hold your spot.</b></p>`
+        : `<p><b>Your stand will be shipped to you. Lead time is longer than for our World Show batch; we'll be in touch with an estimated ship date.</b></p>`}
       <p>We emailed your order number and stand model to <b>${esc(email)}</b>. If it isn't in your inbox in a few minutes, check spam.</p>
       ${r.paymentUrl
         ? `<p id="redir">Taking you to secure payment for the ${esc(r.product)}…</p><a class="btn" href="${esc(r.paymentUrl)}">Continue to payment</a>`
@@ -103,9 +137,13 @@
   async function submit(ev) {
     ev.preventDefault();
     const f = ev.target.elements;
+    const std = mode === "standard";
     const d = {
+      fulfillment: mode,
       model: f.model.value, name: f.name.value, email: f.email.value, phone: f.phone.value,
-      shop: f.shop.value, state: f.state.value, notes: f.notes.value, pickup: f.pickup.checked, website: f.website.value,
+      shop: f.shop.value, state: std ? f.shipState.value : f.state.value, notes: f.notes.value, website: f.website.value,
+      pickup: !std && f.pickup.checked,
+      address1: std ? f.address1.value : "", address2: std ? f.address2.value : "", city: std ? f.city.value : "", zip: std ? f.zip.value : "",
     };
     $("#formErr").textContent = "";
     const e = check(d);
@@ -113,16 +151,18 @@
     if (Object.keys(e).length) return;
 
     const btn = $("#submit");
+    const label = btn.textContent;
     btn.disabled = true;
-    btn.textContent = "Reserving your stand…";
+    btn.textContent = std ? "Placing your order…" : "Reserving your stand…";
     try {
       const res = await fetch("/api/order", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) });
       const r = await res.json().catch(() => ({}));
       if (res.ok && r.ok) return success(r, d.email.trim());
-      if (res.status === 410) return closed();
-      if (res.status === 409 && r.models) {
-        await applyAvailability({ models: r.models, open: Object.values(r.models).some(Boolean) });
-        if (!document.querySelector("#form")) return;
+      if (res.status === 409 && r.mode) {
+        setMode(r.mode, r.reason, r.models);
+        btn.disabled = false;
+        $("#formErr").textContent = r.error;
+        return;
       }
       showErrors(r.errors || {});
       $("#formErr").textContent = r.error || `Something went wrong. Call ${catalog.phone} to order.`;
@@ -130,44 +170,30 @@
       $("#formErr").textContent = `We couldn't reach the order system. Check your connection, or call ${catalog.phone}.`;
     }
     btn.disabled = false;
-    btn.textContent = "Reserve and continue to payment";
+    btn.textContent = label;
   }
 
   document.addEventListener("click", (ev) => {
     const a = ev.target.closest("[data-pick]");
     if (!a) return;
     const r = document.querySelector(`input[name="model"][value="${CSS.escape(a.dataset.pick)}"]`);
-    if (r) { r.checked = true; summary(); }
+    if (r && !r.disabled) { r.checked = true; summary(); }
   });
-
-  // Re-render cards and options from availability; close the form if nothing is left.
-  async function applyAvailability(a) {
-    avail = a.models || {};
-    const picked = document.querySelector('input[name="model"]:checked')?.value;
-    cards();
-    if (a.open === false) return closed(true);
-    modelOptions();
-    const again = picked && avail[picked] !== false && document.querySelector(`input[name="model"][value="${CSS.escape(picked)}"]`);
-    if (again) again.checked = true;
-    summary();
-  }
 
   fetch("/products.json")
     .then((r) => r.json())
     .then(async (c) => {
       catalog = c;
-      cards();
-      modelOptions();
-      const open = countdown();
-      if (!open) return closed();
       $("#modelOpts").addEventListener("change", summary);
       $("#form").addEventListener("submit", submit);
-      // Availability is checked again by the server on submit, so a failed check here just leaves everything open.
+      const before = countdown();
+      setMode(before ? "worldshow" : "standard", before ? null : "deadline");
+      // The server decides for certain on submit, so a failed check here just keeps the default.
       try {
         const r = await fetch("/api/order", { cache: "no-store" });
         if (r.ok) {
           const a = await r.json();
-          if (!a.closed) await applyAvailability(a);
+          if (a.mode) setMode(a.mode, a.reason, a.models);
         }
       } catch {}
     })
