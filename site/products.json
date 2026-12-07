@@ -108,6 +108,12 @@
           "label": "Video 5",
           "src": "/img/midsize/video-5.mp4",
           "poster": "/img/midsize/video-5.jpg"
+        },
+        {
+          "type": "video",
+          "label": "Video 6",
+          "src": "/img/midsize/video-6.mp4",
+          "poster": "/img/midsize/video-6.jpg"
         }
       ]
     },
