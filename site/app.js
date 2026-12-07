@@ -209,7 +209,7 @@
     </div>`;
     $("#done").focus();
     $("#order").scrollIntoView();
-    if (r.paymentUrl) setTimeout(() => { location.href = r.paymentUrl; }, 1500);
+    if (r.paymentUrl) location.href = r.paymentUrl; // go straight to Stripe
   }
 
   async function submit(ev) {
