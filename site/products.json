@@ -187,7 +187,7 @@
       "price": 4290,
       "power": "Hydraulic",
       "summary": "Battery hydraulic lift and hydraulic tilt on casters for moose, buffalo and the largest game. Mount heavy game by yourself.",
-      "photo": "/img/hydraulic/video-1.jpg",
+      "photo": "/img/hydraulic/photo-3-sm.jpg",
       "specs": [
         {
           "label": "Capacity",
@@ -233,6 +233,36 @@
       "stripeLink": "https://buy.stripe.com/14A14paipdm9gxugSXgYU05",
       "details": "Mount moose, buffalo and the largest game, up to 2,000 lb, by yourself. The battery-powered hydraulic lift raises heavy mounts smoothly into place at the push of a button.\n\nMove the stand around the shop on its casters with the mounted game still on it, on your own. Then put it in its stationary position: the base sits flat on the floor so the stand can't slide while you work on it.\n\nHydraulic tilt gets you the right angle while you mount or finish. Hold the tilt button and press UP or DOWN to tip the mount forward or back.\n\nFabricated from steel in our Pennsylvania shop.",
       "media": [
+        {
+          "type": "photo",
+          "label": "Photo 1",
+          "src": "/img/hydraulic/photo-1.jpg",
+          "thumb": "/img/hydraulic/photo-1-sm.jpg"
+        },
+        {
+          "type": "photo",
+          "label": "Photo 2",
+          "src": "/img/hydraulic/photo-2.jpg",
+          "thumb": "/img/hydraulic/photo-2-sm.jpg"
+        },
+        {
+          "type": "photo",
+          "label": "Photo 3",
+          "src": "/img/hydraulic/photo-3.jpg",
+          "thumb": "/img/hydraulic/photo-3-sm.jpg"
+        },
+        {
+          "type": "photo",
+          "label": "Photo 4",
+          "src": "/img/hydraulic/photo-4.jpg",
+          "thumb": "/img/hydraulic/photo-4-sm.jpg"
+        },
+        {
+          "type": "photo",
+          "label": "Photo 5",
+          "src": "/img/hydraulic/photo-5.jpg",
+          "thumb": "/img/hydraulic/photo-5-sm.jpg"
+        },
         {
           "type": "video",
           "label": "Video 1",
