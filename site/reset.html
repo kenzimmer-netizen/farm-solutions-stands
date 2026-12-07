@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Launch reset | Farm Solutions</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<style>
+body{margin:0;background:#121314;color:#f1f1ee;font:17px/1.5 Barlow,"Helvetica Neue",Arial,sans-serif}
+main{max-width:560px;margin:48px auto;padding:0 20px}
+h1{font:700 32px "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 8px}
+p{color:#c9cdd0}
+form{background:#1b1d1f;border:1px solid #33373b;border-top:4px solid #f1ad1d;border-radius:6px;padding:22px;margin-top:20px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input{width:100%;box-sizing:border-box;min-height:48px;font:16px Arial,sans-serif;color:#f1f1ee;background:#0f1011;border:1px solid #474c51;border-radius:4px;padding:10px 12px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+button{min-height:48px;padding:0 20px;border-radius:4px;font:600 16px Arial,sans-serif;cursor:pointer;border:2px solid #f1ad1d}
+#check{background:transparent;color:#f1f1ee}
+#reset{background:#f1ad1d;color:#17180f}
+button:disabled{opacity:.5;cursor:wait}
+#out{margin-top:20px;padding:16px;border-radius:6px;background:#232629;border:1px solid #33373b;white-space:pre-wrap}
+#out.ok{border-color:#5fbf6a}#out.bad{border-color:#ff6b5a}
+</style>
+</head>
+<body>
+<main>
+  <h1>Launch reset</h1>
+  <p>Clears every saved order (test orders included), frees all World Show spots, and makes the next order <b>FS-2027-0001</b>. Use it once, right before launch.</p>
+  <form id="f" autocomplete="off">
+    <label for="token">Reset password</label>
+    <input id="token" type="password" required>
+    <div class="row">
+      <button id="check" type="button">Check what's saved</button>
+      <button id="reset" type="submit">Reset for launch</button>
+    </div>
+  </form>
+  <div id="out" hidden aria-live="polite"></div>
+</main>
+<script>
+const out = document.getElementById("out");
+const show = (cls, text) => { out.hidden = false; out.className = cls; out.textContent = text; };
+const fmt = (r) => `Saved orders: ${r.orders.length}${r.orders.length ? " (" + r.orders.join(", ") + ")" : ""}\nLast order number used: ${r.lastNumber}\nNext order will be: ${r.nextNumber}`;
+async function call(action) {
+  const btns = document.querySelectorAll("button"); btns.forEach((b) => (b.disabled = true));
+  try {
+    const res = await fetch("/api/reset", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: document.getElementById("token").value, action }) });
+    const r = await res.json();
+    if (!res.ok) return show("bad", r.error || "Something went wrong.");
+    show("ok", (r.done ? `Done. Deleted ${r.deleted} saved order(s).\n\n` : "") + fmt(r));
+  } catch { show("bad", "Couldn't reach the site. Try again."); }
+  finally { btns.forEach((b) => (b.disabled = false)); }
+}
+document.getElementById("check").onclick = () => call("check");
+document.getElementById("f").onsubmit = (e) => {
+  e.preventDefault();
+  if (confirm("Delete all saved orders and restart numbering at FS-2027-0001? This can't be undone.")) call("reset");
+};
+</script>
+</body>
+</html>

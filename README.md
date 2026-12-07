@@ -38,6 +38,10 @@ All product content lives in **`site/products.json`**. The page and the order fu
 - The FAQ on the site comes from `site/faq.json`.
 - The owner's manual (`site/owners-manual.pdf` and `.html`) is built from `site/products.json` and `site/faq.json`. After changing either file, rebuild it with `node scripts/build-manual.mjs` (needs Playwright with Chromium), then commit the new PDF.
 
+## Launch reset
+
+`/reset.html` (not linked anywhere) clears every saved order and restarts numbering at FS-2027-0001. It only works while the `ADMIN_RESET_TOKEN` environment variable is set in Netlify (12+ characters; that's the reset password). Set it, redeploy, use the page, then delete the variable and redeploy to switch the reset off.
+
 ## Netlify environment variables
 
 Set these in Netlify under **Site configuration → Environment variables**:
