@@ -11,6 +11,7 @@ import catalog from "../../site/products.json" with { type: "json" };
 const RESEND_URL = process.env.RESEND_API_URL || "https://api.resend.com/emails";
 const FROM = process.env.FROM_EMAIL || "Farm Solutions <onboarding@resend.dev>";
 const ADMIN = process.env.ADMIN_EMAIL || "ken@zimmermanwildlife.net"; // internal only, never shown to customers
+const SITE = process.env.SITE_URL || "https://farmsolutionllc.com";
 const REPLY_TO = process.env.REPLY_TO_EMAIL || catalog.email;
 
 const json = (status, body) =>
@@ -130,8 +131,8 @@ function paymentUrl(product, orderNumber, email) {
 
 const wrap = (title, inner) => `<!DOCTYPE html><html><body style="margin:0;background:#f2f2f0;font-family:Arial,Helvetica,sans-serif;color:#151515">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-top:6px solid #e8551c">
-<tr><td style="background:#151515;color:#ffffff;padding:18px 24px;font-size:20px;font-weight:bold;letter-spacing:.5px">FARM SOLUTIONS</td></tr>
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-top:6px solid #f1ad1d">
+<tr><td style="background:#4e803b;color:#ffffff;padding:14px 24px;font-size:20px;font-weight:bold;letter-spacing:.5px"><img src="${SITE}/img/apple-touch-icon.png" width="44" height="44" alt="" style="vertical-align:middle;margin-right:12px;border:0">FARM SOLUTIONS</td></tr>
 <tr><td style="padding:24px"><h1 style="font-size:22px;margin:0 0 12px">${title}</h1>${inner}</td></tr>
 <tr><td style="padding:16px 24px;background:#f7f7f5;font-size:13px;color:#555">${esc(catalog.company)} · ${esc(catalog.location)} · ${esc(catalog.phone)}</td></tr>
 </table></td></tr></table></body></html>`;
@@ -226,7 +227,7 @@ export default async (req) => {
       <p style="font-size:15px;line-height:1.5;margin:0 0 12px">Lead time is longer than for our World Show batch, because your stand is built after those orders.</p>
       <p style="font-size:15px;line-height:1.5;margin:0 0 16px">Shipping is not included in the stand price. When your stand is crated and ready to ship, we'll send you a shipping quote, and shipping is paid at that time. Keep this email for your order number.</p>`) +
       `${rows(details)}
-      ${pay ? `<p style="margin:22px 0"><a href="${esc(pay)}" style="background:#e8551c;color:#fff;text-decoration:none;padding:12px 20px;font-weight:bold;display:inline-block">Complete payment</a></p><p style="font-size:13px;color:#555">If you already paid, you're all set. You'll get a separate receipt from Stripe.</p>` : `<p style="font-size:15px;line-height:1.5">We'll send your payment link shortly.</p>`}
+      ${pay ? `<p style="margin:22px 0"><a href="${esc(pay)}" style="background:#f1ad1d;color:#17180f;text-decoration:none;padding:12px 20px;font-weight:bold;display:inline-block">Complete payment</a></p><p style="font-size:13px;color:#555">If you already paid, you're all set. You'll get a separate receipt from Stripe.</p>` : `<p style="font-size:15px;line-height:1.5">We'll send your payment link shortly.</p>`}
       <p style="font-size:15px;line-height:1.5">Questions? Reply to this email or call ${esc(catalog.phone)}.</p>`
     ),
     text: `Thanks, ${o.name}.\n\n${ws
