@@ -26,12 +26,20 @@
           "value": "Electric"
         },
         {
-          "label": "Lift",
-          "value": "UP/DOWN buttons"
+          "label": "Control type",
+          "value": "Push button"
         },
         {
           "label": "Tilt",
-          "value": "Dedicated tilt buttons"
+          "value": "Electric, dedicated tilt buttons"
+        },
+        {
+          "label": "Casters",
+          "value": "Included"
+        },
+        {
+          "label": "Construction",
+          "value": "Steel"
         },
         {
           "label": "Best for",
@@ -112,16 +120,24 @@
           "value": "Electric"
         },
         {
-          "label": "Lift",
-          "value": "UP/DOWN buttons"
+          "label": "Control type",
+          "value": "Push button"
         },
         {
           "label": "Tilt",
-          "value": "Dedicated tilt buttons"
+          "value": "Electric, dedicated tilt buttons"
+        },
+        {
+          "label": "Casters",
+          "value": "Heavy-duty (included)"
+        },
+        {
+          "label": "Construction",
+          "value": "Steel"
         },
         {
           "label": "Best for",
-          "value": "Moose, buffalo and similar"
+          "value": "Moose, buffalo and large game"
         },
         {
           "label": "Warranty",
@@ -174,16 +190,24 @@
           "value": "Battery hydraulic"
         },
         {
-          "label": "Lift",
-          "value": "UP/DOWN buttons"
+          "label": "Control type",
+          "value": "Push button"
         },
         {
           "label": "Tilt",
-          "value": "Momentary button with UP/DOWN"
+          "value": "Hydraulic, tilt button with UP/DOWN"
+        },
+        {
+          "label": "Casters",
+          "value": "Heavy-duty (included)"
+        },
+        {
+          "label": "Construction",
+          "value": "Steel"
         },
         {
           "label": "Best for",
-          "value": "Moose, buffalo and similar"
+          "value": "Moose, buffalo and large game"
         },
         {
           "label": "Warranty",
