@@ -259,9 +259,12 @@ export default async (req) => {
     text: `New ${ws ? "World Show" : "SHIPPED"} order ${orderNumber}\n${ws ? "World Show pickup" : "Ship to: " + shipTo}\nCustomer: ${o.name}\nEmail: ${o.email}\nPhone: ${o.phone}\nShop: ${o.shop}\nState: ${o.state}\nStand: ${product.name}\nPrice: ${money(product.price)}\nNotes: ${o.notes}`,
   };
 
+  // Idempotency keys must be unique per order, not just per number: after a launch reset
+  // the numbers start again at 0001, and Resend rejects a reused key for 24 hours.
+  const idem = `${orderNumber}-${Date.parse(order.createdAt)}`;
   const [c, a] = await Promise.allSettled([
-    sendEmail(customer, `${orderNumber}-customer`),
-    sendEmail(admin, `${orderNumber}-admin`),
+    sendEmail(customer, `${idem}-customer`),
+    sendEmail(admin, `${idem}-admin`),
   ]);
   if (a.status === "rejected") console.error("admin email failed", orderNumber, a.reason);
   if (c.status === "rejected") {
