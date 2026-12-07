@@ -133,7 +133,7 @@
     </div>`;
     $("#done").focus();
     $("#order").scrollIntoView();
-    if (r.paymentUrl) setTimeout(() => { location.href = r.paymentUrl; }, 4000);
+    if (r.paymentUrl) setTimeout(() => { location.href = r.paymentUrl; }, 1500);
   }
 
   async function submit(ev) {
