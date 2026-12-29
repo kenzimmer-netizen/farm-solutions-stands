@@ -4,10 +4,28 @@
   "email": "orders@farmsolutionllc.com",
   "location": "Pennsylvania, USA",
   "orderPrefix": "FS-2027-",
-  "orderDeadline": "2027-02-16T05:00:00Z",
-  "orderDeadlineLabel": "February 15, 2027",
-  "totalLimit": 15,
-  "pickup": "World Taxidermy Championships, Coralville, Iowa, April 2027",
+  "shows": [
+    {
+      "id": "worldshow",
+      "short": "World Show",
+      "name": "World Taxidermy Championships",
+      "place": "Coralville, Iowa",
+      "when": "April 2027",
+      "deadline": "2027-02-16T05:00:00Z",
+      "deadlineLabel": "February 15, 2027",
+      "limit": 15
+    },
+    {
+      "id": "pta",
+      "short": "PTA Show",
+      "name": "Pennsylvania Taxidermy Association Show",
+      "place": "Pennsylvania",
+      "when": "March 15, 2027",
+      "deadline": "2027-02-02T05:00:00Z",
+      "deadlineLabel": "February 1, 2027",
+      "limit": 5
+    }
+  ],
   "products": [
     {
       "id": "electric-deluxe-midsize",

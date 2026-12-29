@@ -5,13 +5,16 @@
   $("#yr").textContent = new Date().getFullYear();
 
   let catalog = null;
-  let mode = "worldshow"; // "worldshow" (pickup, capped, until the deadline) or "standard" (shipped)
-  let avail = {}; // model id -> false when it has stopped taking World Show orders
+  let mode = "worldshow"; // "worldshow" while any show takes pickup orders, else "standard" (shipped only)
+  const avail = {}; // per-model limits are not used; kept so the cards' "Limited availability" hooks stay inert
+  let shows = {}; // show id -> "open" | "soldout" | "closed" (the server never sends numbers left)
+  const showOf = (id) => catalog.shows.find((sh) => sh.id === id);
 
   function countdown() {
-    const ms = Date.parse(catalog.orderDeadline) - Date.now();
+    const ws = showOf("worldshow");
+    const ms = Date.parse(ws.deadline) - Date.now();
     const days = Math.ceil(ms / 86400000);
-    $("#deadline").textContent = catalog.orderDeadlineLabel;
+    $("#deadline").textContent = ws.deadlineLabel;
     $("#daysLeft").textContent = days;
     $("#daysLabel").textContent = days === 1 ? "day left to order" : "days left to order";
     return ms > 0;
@@ -128,24 +131,34 @@
     $("#sumPrice").textContent = p ? money(p.price) : "–";
   }
 
-  // Switch the whole page between World Show pickup and standard shipping.
-  function setMode(next, reason, models) {
-    mode = next;
-    avail = next === "worldshow" ? models || {} : {};
-    const std = next === "standard";
+  // Each show's status before the server answers: closed after its deadline, otherwise assumed open.
+  function localShows() {
+    const st = {};
+    for (const sh of catalog.shows) st[sh.id] = Date.now() > Date.parse(sh.deadline) ? "closed" : "open";
+    return st;
+  }
+
+  // Apply the shows' status to the whole page. If no show is open, the page switches to shipped orders only.
+  function setShows(next) {
+    shows = { ...localShows(), ...(next || {}) };
+    const open = (id) => shows[id] === "open";
+    const anyOpen = catalog.shows.some((sh) => open(sh.id));
+    mode = anyOpen ? "worldshow" : "standard";
+    const std = !anyOpen;
     if (std) {
-      const notice = reason === "full"
-        ? "World Show pickup is fully reserved, but we are still taking orders with standard shipping and extended lead time."
-        : "World Show orders are closed, but we are still taking orders with standard shipping and extended lead time.";
+      const allSoldOut = catalog.shows.every((sh) => shows[sh.id] === "soldout");
+      const notice = allSoldOut
+        ? "Show pickup is fully reserved, but we are still taking orders with standard shipping and extended lead time."
+        : "Show pickup orders are closed, but we are still taking orders with standard shipping and extended lead time.";
       $("#notice").innerHTML = `<b>Now taking shipped orders</b>${esc(notice)}`;
       $("#orderTitle").textContent = "Order your stand";
       $("#orderIntro").textContent = "Fill in your details and shipping address. We email your order number, then take you to secure payment with Stripe.";
       $("#standsNote").textContent = "Stand price is paid in full at checkout. Shipping is quoted and paid separately when your stand is crated.";
       $("#plateTitle").textContent = "Order with shipping";
       $("#plateRows").innerHTML = [
-        ["World Show", reason === "full" ? "Fully reserved" : "Orders closed"],
+        ["Show pickup", allSoldOut ? "Fully reserved" : "Orders closed"],
         ["Delivery", "Shipped to your shop"],
-        ["Lead time", "Extended, built after the World Show batch"],
+        ["Lead time", "Extended, built after the show orders"],
         ["Payment", "Stand in full at checkout"],
         ["Shipping cost", "Quoted when crated, paid then"],
       ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
@@ -154,19 +167,41 @@
       if (cta) cta.textContent = "Order a stand";
     }
     $("#notice").hidden = !std;
-    $("#deliveryWrap").hidden = std;
-    $("#worldshow").hidden = std;
-    $("#navWS").hidden = std;
-    $("#plateCount").hidden = std;
+    $("#worldshow").hidden = !open("worldshow");
+    $("#navWS").hidden = !open("worldshow");
+    $("#plateCount").hidden = !open("worldshow");
+    $("#platePTA") && ($("#platePTA").hidden = !open("pta"));
     cards();
     modelOptions();
+    deliveryOptions();
+  }
+
+  // Pickup location (or shipping) comes first in the form. A show that sold out or closed
+  // is replaced by a message and can't be chosen; shipping is always offered.
+  function deliveryOptions() {
+    const picked = document.querySelector('input[name="delivery"]:checked')?.value;
+    const anyOpen = catalog.shows.some((sh) => shows[sh.id] === "open");
+    const keep = picked && (picked === "standard" || shows[picked] === "open") ? picked : anyOpen ? null : "standard";
+    $("#deliveryOpts").innerHTML = catalog.shows.map((sh) => shows[sh.id] === "open"
+      ? `<label class="opt">
+          <input type="radio" name="delivery" value="${esc(sh.id)}"${keep === sh.id ? " checked" : ""}>
+          <span><b>${esc(sh.name)}</b><small>Pick up in ${esc(sh.place)}, ${esc(sh.when)}. No shipping cost. Order by ${esc(sh.deadlineLabel)}.</small></span>
+        </label>`
+      : `<div class="opt off" role="note">
+          <span class="ind" aria-hidden="true">✕</span>
+          <span><b>${esc(sh.name)}: ${shows[sh.id] === "soldout" ? "Sold out" : "Ordering closed"}</b><small>${shows[sh.id] === "soldout"
+            ? "Every pickup spot for this show is reserved. You can still order with shipping."
+            : "Pickup orders for this show closed on " + esc(sh.deadlineLabel) + ". You can still order with shipping."}</small></span>
+        </div>`).join("") + `
+      <label class="opt">
+        <input type="radio" name="delivery" value="standard"${keep === "standard" ? " checked" : ""}>
+        <span><b>Ship it to me</b><small>Not going to a show? We ship it to your shop. Longer lead time; shipping is quoted when your stand is crated and paid then.</small></span>
+      </label>`;
     applyDelivery();
   }
 
-  // Which delivery this order uses: the customer's choice while World Show pickup is open,
-  // otherwise always shipping. null = not chosen yet.
+  // Which delivery this order uses: a show id, "standard", or null when not chosen yet.
   function delivery() {
-    if (mode === "standard") return "standard";
     return document.querySelector('input[name="delivery"]:checked')?.value || null;
   }
 
@@ -174,9 +209,10 @@
   function applyDelivery() {
     const del = delivery();
     const ship = del === "standard";
+    const sh = del && showOf(del);
     $("#shipWrap").hidden = !ship;
     $("#stateWrap").hidden = ship;
-    $("#sumWhere").textContent = ship ? "Shipped to you, extended lead time" : del === "worldshow" ? "Pickup: Coralville, Iowa, April 2027" : "Pickup at the World Show or shipped";
+    $("#sumWhere").textContent = ship ? "Shipped to you, extended lead time" : sh ? `Pickup: ${sh.short}, ${sh.place}, ${sh.when}` : "Pickup at a show, or shipped";
     $("#sumShip")?.remove();
     if (ship) $("#sumList").insertAdjacentHTML("beforeend", "<li id=\"sumShip\">Shipping quoted when crated, paid separately</li>");
     $("#submit").textContent = ship ? "Order and continue to payment" : "Reserve and continue to payment";
@@ -198,7 +234,7 @@
     if (d.name.trim().length < 2) e.name = "Enter your full name.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email.trim())) e.email = "Enter a valid email address.";
     if (d.phone.replace(/\D/g, "").length < 10) e.phone = "Enter a phone number with area code.";
-    if (!d.fulfillment) e.delivery = "Choose World Show pickup or shipping.";
+    if (!d.fulfillment) e.delivery = "Choose a pickup location or shipping.";
     else if (d.fulfillment === "standard") {
       if (d.address1.trim().length < 3) e.address1 = "Enter the street address.";
       if (d.city.trim().length < 2) e.city = "Enter the city.";
@@ -216,7 +252,7 @@
       <div class="num">${esc(r.orderNumber)}</div>
       ${ws
         ? `<p><b>Your spot is not confirmed until payment is complete. Complete your payment now to secure your stand.</b></p>`
-        : `<p><b>Your stand will be shipped to you. Lead time is longer than for our World Show batch.</b></p><p>Shipping isn't included in the stand price. When your stand is crated and ready to ship, we'll send you a shipping quote, and shipping is paid at that time.</p>`}
+        : `<p><b>Your stand will be shipped to you. Lead time is longer than for show pickup orders.</b></p><p>Shipping isn't included in the stand price. When your stand is crated and ready to ship, we'll send you a shipping quote, and shipping is paid at that time.</p>`}
       <p>We emailed your order number and stand model to <b>${esc(email)}</b>. If it isn't in your inbox in a few minutes, check spam.</p>
       ${r.paymentUrl
         ? `<p id="redir">Taking you to secure payment for the ${esc(r.product)}…</p><a class="btn" href="${esc(r.paymentUrl)}">Continue to payment</a>`
@@ -236,7 +272,7 @@
       fulfillment: del,
       model: f.model.value, name: f.name.value, email: f.email.value, phone: f.phone.value,
       shop: f.shop.value, state: std ? f.shipState.value : f.state.value, notes: f.notes.value, website: f.website.value,
-      pickup: del === "worldshow",
+      pickup: !!showOf(del),
       address1: std ? f.address1.value : "", address2: std ? f.address2.value : "", city: std ? f.city.value : "", zip: std ? f.zip.value : "",
     };
     $("#formErr").textContent = "";
@@ -252,8 +288,8 @@
       const res = await fetch("/api/order", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) });
       const r = await res.json().catch(() => ({}));
       if (res.ok && r.ok) return success(r, d.email.trim());
-      if (res.status === 409 && r.mode) {
-        setMode(r.mode, r.reason, r.models);
+      if (res.status === 409 && r.shows) {
+        setShows(r.shows);
         btn.disabled = false;
         $("#formErr").textContent = r.error;
         return;
@@ -291,14 +327,14 @@
       $("#modelOpts").addEventListener("change", summary);
       $("#deliveryWrap").addEventListener("change", () => { applyDelivery(); showErrors({}); });
       $("#form").addEventListener("submit", submit);
-      const before = countdown();
-      setMode(before ? "worldshow" : "standard", before ? null : "deadline");
+      countdown();
+      setShows();
       // The server decides for certain on submit, so a failed check here just keeps the default.
       try {
         const r = await fetch("/api/order", { cache: "no-store" });
         if (r.ok) {
           const a = await r.json();
-          if (a.mode) setMode(a.mode, a.reason, a.models);
+          if (a.shows) setShows(a.shows);
         }
       } catch {}
     })

@@ -1,7 +1,8 @@
-// Two kinds of order:
-//   worldshow - pickup at the World Show; only before the deadline and while under the cap
-//   standard  - shipped, extended lead time; taken whenever World Show ordering isn't open
-// GET  /api/order  -> which kind is open now, and which stands are open for World Show (never the numbers left)
+// Kinds of order (the order's "fulfillment"):
+//   <show id>  - pickup at a show in catalog.shows ("worldshow", "pta"); each show has its own
+//                deadline and cap, and closes at whichever comes first
+//   standard   - shipped, extended lead time; always open
+// GET  /api/order  -> each show's status: "open", "soldout" or "closed" (never the numbers left)
 // POST /api/order  -> validates the order form, checks availability, assigns the
 // next order number (FS-2027-0001, ...), stores the order, emails the customer
 // and the shop, and returns the Stripe payment link for the chosen stand.
@@ -19,6 +20,9 @@ const json = (status, body) =>
 
 const esc = (v) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+const showById = (id) => catalog.shows.find((sh) => sh.id === id);
+const pickupText = (sh) => `${sh.name}, ${sh.place}, ${sh.when}`;
 
 const money = (n) => "$" + n.toLocaleString("en-US");
 const clean = (v, max) => String(v ?? "").trim().slice(0, max);
@@ -44,8 +48,8 @@ function validate(d, fulfillment) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(o.email)) errors.email = "Enter a valid email address.";
   if (o.phone.replace(/\D/g, "").length < 10) errors.phone = "Enter a phone number with area code.";
   if (!catalog.products.some((p) => p.id === o.model)) errors.model = "Choose a stand.";
-  if (fulfillment === "worldshow") {
-    if (!o.pickup) errors.pickup = "Confirm you will pick up at the World Show.";
+  if (showById(fulfillment)) {
+    if (!o.pickup) errors.pickup = "Choose a pickup location or shipping.";
   } else {
     if (o.address1.length < 3) errors.address1 = "Enter the street address.";
     if (o.city.length < 2) errors.city = "Enter the city.";
@@ -56,33 +60,26 @@ function validate(d, fulfillment) {
   return { o, errors };
 }
 
-// Soft cap on World Show orders: count those on record (every reservation counts, paid or not).
-// catalog.totalLimit caps all World Show stands together; a product's optional "limit" caps that model.
+// Soft caps: count the pickup orders on record for each show (every reservation counts, paid or not).
+// Orders saved before there were two shows have no fulfillment and count as World Show.
 // Shipped (standard) orders are never capped.
-async function availability() {
-  const store = getStore({ name: "orders", consistency: "strong" });
-  const { blobs } = await store.list();
+async function showStatus() {
+  const now = Date.now();
   const counts = {};
-  let total = 0;
-  for (const b of blobs) {
-    const o = await store.get(b.key, { type: "json" });
-    if (!o || !o.model || (o.fulfillment && o.fulfillment !== "worldshow")) continue;
-    counts[o.model] = (counts[o.model] || 0) + 1;
-    total++;
+  if (catalog.shows.some((sh) => now <= Date.parse(sh.deadline))) {
+    const store = getStore({ name: "orders", consistency: "strong" });
+    const { blobs } = await store.list();
+    for (const b of blobs) {
+      const o = await store.get(b.key, { type: "json" });
+      if (!o || !o.model) continue;
+      const f = o.fulfillment || "worldshow";
+      counts[f] = (counts[f] || 0) + 1;
+    }
   }
-  const full = catalog.totalLimit > 0 && total >= catalog.totalLimit;
-  const models = {};
-  for (const p of catalog.products) models[p.id] = !full && !(p.limit > 0 && (counts[p.id] || 0) >= p.limit);
-  return { models, open: Object.values(models).some(Boolean) };
-}
-
-const isClosed = () => Date.now() > Date.parse(catalog.orderDeadline);
-
-// Which kind of order the site takes right now.
-async function currentMode() {
-  if (isClosed()) return { mode: "standard", reason: "deadline", models: {} };
-  const av = await availability();
-  return av.open ? { mode: "worldshow", reason: null, models: av.models } : { mode: "standard", reason: "full", models: av.models };
+  const shows = {};
+  for (const sh of catalog.shows)
+    shows[sh.id] = now > Date.parse(sh.deadline) ? "closed" : sh.limit > 0 && (counts[sh.id] || 0) >= sh.limit ? "soldout" : "open";
+  return { shows };
 }
 
 // Sequential counter with a compare-and-swap so two orders never share a number.
@@ -145,7 +142,7 @@ const rows = (pairs) =>
 export default async (req) => {
   if (req.method === "GET") {
     try {
-      return json(200, await currentMode());
+      return json(200, await showStatus());
     } catch (e) {
       console.error("availability", e);
       return json(503, { error: "Availability unknown." });
@@ -163,35 +160,35 @@ export default async (req) => {
   // Honeypot: real people never fill this hidden field.
   if (d.website) return json(200, { ok: true, orderNumber: "", paymentUrl: "" });
 
-  let cur;
-  try {
-    cur = await currentMode();
-  } catch (e) {
-    console.error("availability", e);
-    return json(503, { error: `We couldn't check availability. Try again, or call ${catalog.phone}.` });
-  }
-  const asked = d.fulfillment === "standard" ? "standard" : "worldshow";
-  // Shipped orders are always open. World Show pickup only while the server says so
-  // (if the deadline passed or the cap filled after the page loaded, switch the form to shipping).
-  if (asked === "worldshow" && cur.mode !== "worldshow")
-    return json(409, {
-      error: "World Show orders just closed. We've switched the form to standard shipping; check your details and submit again.",
-      ...cur,
-    });
+  const asked = String(d.fulfillment || "");
+  const show = showById(asked);
+  if (!show && asked !== "standard")
+    return json(422, { error: "Please fix the highlighted fields.", errors: { pickup: "Choose a pickup location or shipping." } });
 
-  const { o, errors } = validate(d, asked);
+  // Shipped orders are always open. A show only while it's under its cap and before its deadline;
+  // if it sold out or closed after the page loaded, tell the page so it can offer the other options.
+  if (show) {
+    let st;
+    try {
+      st = await showStatus();
+    } catch (e) {
+      console.error("availability", e);
+      return json(503, { error: `We couldn't check availability. Try again, or call ${catalog.phone}.` });
+    }
+    if (st.shows[show.id] !== "open")
+      return json(409, {
+        error: `${show.name} pickup ${st.shows[show.id] === "soldout" ? "just sold out" : "is closed"}. Choose another pickup location or shipping, then submit again.`,
+        ...st,
+      });
+  }
+
+  const { o, errors } = validate(d, show ? show.id : "standard");
   if (Object.keys(errors).length) return json(422, { error: "Please fix the highlighted fields.", errors });
 
   if (!process.env.RESEND_API_KEY) return json(500, { error: `Ordering is not switched on yet. Call ${catalog.phone} to order.` });
 
   const product = catalog.products.find((p) => p.id === o.model);
-  if (asked === "worldshow" && !cur.models[product.id])
-    return json(409, {
-      error: `The ${product.name} has limited availability and isn't taking new World Show orders. Call ${catalog.phone} or email ${catalog.email}.`,
-      soldOut: true,
-      ...cur,
-    });
-  const ws = asked === "worldshow";
+  const ws = !!show;
   const shipTo = [o.address1, o.address2, `${o.city}, ${o.state} ${o.zip}`].filter(Boolean).join(", ");
 
   let orderNumber;
@@ -210,7 +207,7 @@ export default async (req) => {
     ["Order number", orderNumber],
     ["Stand", product.name],
     ["Price", money(product.price)],
-    ws ? ["Pickup", catalog.pickup] : ["Delivery", "Shipped to " + shipTo],
+    ws ? ["Pickup", pickupText(show)] : ["Delivery", "Shipped to " + shipTo],
   ];
 
   const customer = {
@@ -223,7 +220,7 @@ export default async (req) => {
         ? `<p style="font-size:16px;line-height:1.5;margin:0 0 12px;font-weight:bold">Your spot is not confirmed until payment is complete. Complete your payment now to secure your stand.</p>
       <p style="font-size:15px;line-height:1.5;margin:0 0 16px">Keep this email and bring your order number to pickup.</p>`
         : `<p style="font-size:16px;line-height:1.5;margin:0 0 12px;font-weight:bold">Your order is in. Your stand will be shipped to the address below.</p>
-      <p style="font-size:15px;line-height:1.5;margin:0 0 12px">Lead time is longer than for our World Show batch, because your stand is built after those orders.</p>
+      <p style="font-size:15px;line-height:1.5;margin:0 0 12px">Lead time is longer than for show pickup orders, because your stand is built after those.</p>
       <p style="font-size:15px;line-height:1.5;margin:0 0 16px">Shipping is not included in the stand price. When your stand is crated and ready to ship, we'll send you a shipping quote, and shipping is paid at that time. Keep this email for your order number.</p>`) +
       `${rows(details)}
       ${pay ? `<p style="margin:22px 0"><a href="${esc(pay)}" style="background:#f1ad1d;color:#17180f;text-decoration:none;padding:12px 20px;font-weight:bold;display:inline-block">Complete payment</a></p><p style="font-size:13px;color:#555">If you already paid, you're all set. You'll get a separate receipt from Stripe.</p>` : `<p style="font-size:15px;line-height:1.5">We'll send your payment link shortly.</p>`}
@@ -231,13 +228,13 @@ export default async (req) => {
     ),
     text: `Thanks, ${o.name}.\n\n${ws
       ? "Your spot is not confirmed until payment is complete. Complete your payment now to secure your stand."
-      : "Your order is in. Your stand will be shipped to the address below. Lead time is longer than for our World Show batch, because your stand is built after those orders.\n\nShipping is not included in the stand price. When your stand is crated and ready to ship, we\'ll send you a shipping quote, and shipping is paid at that time."}\n\nOrder number: ${orderNumber}\nStand: ${product.name}\nPrice: ${money(product.price)}\n${ws ? "Pickup: " + catalog.pickup : "Ship to: " + shipTo}\n\n${pay ? `Complete payment: ${pay}\n\n` : ""}Questions? Reply or call ${catalog.phone}.`,
+      : "Your order is in. Your stand will be shipped to the address below. Lead time is longer than for show pickup orders, because your stand is built after those.\n\nShipping is not included in the stand price. When your stand is crated and ready to ship, we\'ll send you a shipping quote, and shipping is paid at that time."}\n\nOrder number: ${orderNumber}\nStand: ${product.name}\nPrice: ${money(product.price)}\n${ws ? "Pickup: " + pickupText(show) : "Ship to: " + shipTo}\n\n${pay ? `Complete payment: ${pay}\n\n` : ""}Questions? Reply or call ${catalog.phone}.`,
   };
 
   const admin = {
     to: ADMIN.split(",").map((s) => s.trim()).filter(Boolean),
     reply_to: o.email,
-    subject: `New ${ws ? "World Show" : "SHIPPED"} order ${orderNumber}: ${product.name} for ${o.name}`,
+    subject: `New ${ws ? show.short + " pickup" : "SHIPPED"} order ${orderNumber}: ${product.name} for ${o.name}`,
     html: wrap(
       `New order ${esc(orderNumber)}`,
       rows([
@@ -249,13 +246,13 @@ export default async (req) => {
         ["State", o.state || "–"],
         ["Stand", product.name],
         ["Price", money(product.price) + (ws ? "" : " (stand only)")],
-        ws ? ["Fulfillment", "World Show pickup, Coralville IA (confirmed)"] : ["Fulfillment", "SHIP, extended lead time. Send the customer a shipping quote when crated."],
+        ws ? ["Fulfillment", `${show.short} pickup: ${pickupText(show)} (confirmed)`] : ["Fulfillment", "SHIP, extended lead time. Send the customer a shipping quote when crated."],
         ...(ws ? [] : [["Ship to", shipTo]]),
         ["Notes", o.notes || "–"],
         ["Received", new Date().toLocaleString("en-US", { timeZone: "America/New_York" }) + " ET"],
       ]) + `<p style="font-size:13px;color:#555;margin-top:16px">The customer was sent to Stripe to pay. Match the payment by order number (client reference ID) in the Stripe dashboard.</p>`
     ),
-    text: `New ${ws ? "World Show" : "SHIPPED"} order ${orderNumber}\n${ws ? "World Show pickup" : "Ship to: " + shipTo}\nCustomer: ${o.name}\nEmail: ${o.email}\nPhone: ${o.phone}\nShop: ${o.shop}\nState: ${o.state}\nStand: ${product.name}\nPrice: ${money(product.price)}\nNotes: ${o.notes}`,
+    text: `New ${ws ? show.short + " pickup" : "SHIPPED"} order ${orderNumber}\n${ws ? "Pickup: " + pickupText(show) : "Ship to: " + shipTo}\nCustomer: ${o.name}\nEmail: ${o.email}\nPhone: ${o.phone}\nShop: ${o.shop}\nState: ${o.state}\nStand: ${product.name}\nPrice: ${money(product.price)}\nNotes: ${o.notes}`,
   };
 
   // Idempotency keys must be unique per order, not just per number: after a launch reset

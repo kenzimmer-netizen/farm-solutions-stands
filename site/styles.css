@@ -203,3 +203,6 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--bad)}
 .wsvideo figcaption{padding:10px 14px;font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
 @media (max-width:760px){.wsgrid{grid-template-columns:1fr}.wsvideo{max-width:340px}}
 @media (prefers-reduced-motion:reduce){.wsvideo video{animation:none}}
+/* Pickup location that sold out or closed: a message in place of the option */
+#deliveryOpts .opt.off{cursor:default;grid-template-columns:auto minmax(0,1fr)}
+#deliveryOpts .opt .ind{width:20px;text-align:center;color:#c97b6b;font-weight:bold}

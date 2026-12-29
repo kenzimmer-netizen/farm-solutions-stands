@@ -11,7 +11,7 @@ Order site for Farm Solutions LLC's American-made big game taxidermy mounting st
    - **The customer** gets their order number, stand, price, pickup details, the line "Your spot is not confirmed until payment is complete. Complete your payment now to secure your stand.", and a payment button. Replies go to orders@farmsolutionllc.com.
    - **The internal order inbox** (`ADMIN_EMAIL`, never shown to customers) gets the name, email, phone, shop, state, stand, order number and notes. Replying goes straight to the customer.
 5. Once the customer's email has sent, the page shows the order number and goes straight to that stand's Stripe payment link. The link carries `client_reference_id=<order number>` and `prefilled_email`, so each Stripe payment shows the order number.
-6. **World Show cap:** once `totalLimit` (15) World Show stands are reserved across all models, World Show ordering ends. A product's optional `limit` closes just that model for World Show pickup (its card shows "Limited availability"). Every World Show reservation counts, paid or not; the remaining number is never shown. To release an unpaid reservation, delete its record from the `orders` store in Netlify (Blobs).
+6. **Pickup shows:** `shows` in `products.json` lists each pickup location (World Show, PTA Show) with its own `deadline` and `limit`. The customer picks a show or "Ship it to me" first, then a stand. A show closes when its limit is reached or its deadline passes, whichever comes first; it then shows "Sold out" or "Ordering closed" and the other options stay open. Every pickup reservation counts, paid or not; the remaining number is never shown. Shipped orders are never capped. Order numbers share one FS-2027- sequence. To release an unpaid reservation, delete its record from the `orders` store in Netlify (Blobs).
 7. **Standard (shipped) orders:** after **February 15, 2027 at 11:59 pm Eastern**, or once the World Show cap is reached, the form switches to standard shipping: no pickup checkbox, a required shipping address, and a notice that World Show orders are closed. The customer email says the stand will be shipped with a longer lead time than the World Show batch, without the "complete your payment now" line. The order copy's subject says SHIPPED and includes the address. Shipped orders are not capped.
 
 ## What to edit
@@ -26,10 +26,8 @@ All product content lives in **`site/products.json`**. The page and the order fu
 | `details` | Longer description shown in the Details window. Separate paragraphs with a blank line. |
 | `specs` | Spec rows, such as `[{"label":"Lift capacity","value":"…"}]`. They show on the card once added. |
 | `summary`, `price` | Card text and price. The price shown in emails comes from here too. |
-| `totalLimit` | World Show stands across all models before World Show ordering ends (15). Shipped orders don't count. |
-| `limit` (per product, optional) | Cap for one model. Leave it out for no per-model cap. |
+| `shows` | Pickup locations: `id`, `name`, `short`, `place`, `when`, `deadline` (UTC), `deadlineLabel`, `limit`. World Show: 15 stands, `2027-02-16T05:00:00Z` (Feb 15, 11:59 pm Eastern). PTA Show: 5 stands, `2027-02-02T05:00:00Z` (Feb 1, 11:59 pm Eastern). |
 | `email` | Contact email shown on the site and used as the reply-to on customer emails. |
-| `orderDeadline` | When ordering closes (UTC). `2027-02-16T05:00:00Z` is Feb 15, 11:59 pm Eastern. |
 
 **Important:** in each Stripe Payment Link, set the price to match `price`, turn on "Collect phone" if you like, and set the confirmation page to show a message (or redirect back to the site).
 
