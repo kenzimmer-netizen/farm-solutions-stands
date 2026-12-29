@@ -153,14 +153,14 @@
       $("#notice").innerHTML = `<b>Now taking shipped orders</b>${esc(notice)}`;
       $("#orderTitle").textContent = "Order your stand";
       $("#orderIntro").textContent = "Fill in your details and shipping address. We email your order number, then take you to secure payment with Stripe.";
-      $("#standsNote").textContent = "Stand price is paid in full at checkout. Shipping is quoted and paid separately when your stand is crated.";
+      $("#standsNote").textContent = "Stand price is paid in full at checkout. Shipping is quoted by location and paid by the customer before the stand ships.";
       $("#plateTitle").textContent = "Order with shipping";
       $("#plateRows").innerHTML = [
         ["Show pickup", allSoldOut ? "Fully reserved" : "Orders closed"],
         ["Delivery", "Shipped to your shop"],
         ["Lead time", "Extended, built after the show orders"],
         ["Payment", "Stand in full at checkout"],
-        ["Shipping cost", "Quoted when crated, paid then"],
+        ["Shipping cost", "Customer pays; quoted by location before shipping"],
       ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
       document.querySelector(".plate").setAttribute("aria-label", "Order details");
       const cta = document.querySelector(".cta a.btn");
@@ -195,7 +195,7 @@
         </div>`).join("") + `
       <label class="opt">
         <input type="radio" name="delivery" value="standard"${keep === "standard" ? " checked" : ""}>
-        <span><b>Ship it to me</b><small>Not going to a show? We ship it to your shop. Longer lead time; shipping is quoted when your stand is crated and paid then.</small></span>
+        <span><b>Ship it to me</b><small>Not going to a show? We ship it to your shop. Longer lead time. You're responsible for shipping: we quote it based on your location before the stand ships.</small></span>
       </label>`;
     applyDelivery();
   }
@@ -214,7 +214,7 @@
     $("#stateWrap").hidden = ship;
     $("#sumWhere").textContent = ship ? "Shipped to you, extended lead time" : sh ? `Pickup: ${sh.short}, ${sh.place}, ${sh.when}` : "Pickup at a show, or shipped";
     $("#sumShip")?.remove();
-    if (ship) $("#sumList").insertAdjacentHTML("beforeend", "<li id=\"sumShip\">Shipping quoted when crated, paid separately</li>");
+    if (ship) $("#sumList").insertAdjacentHTML("beforeend", "<li id=\"sumShip\">Shipping quoted by location before shipping, paid by you</li>");
     $("#submit").textContent = ship ? "Order and continue to payment" : "Reserve and continue to payment";
     if (ship && !$("#shipState").value) $("#shipState").value = $("#state").value;
   }
@@ -252,7 +252,7 @@
       <div class="num">${esc(r.orderNumber)}</div>
       ${ws
         ? `<p><b>Your spot is not confirmed until payment is complete. Complete your payment now to secure your stand.</b></p>`
-        : `<p><b>Your stand will be shipped to you. Lead time is longer than for show pickup orders.</b></p><p>Shipping isn't included in the stand price. When your stand is crated and ready to ship, we'll send you a shipping quote, and shipping is paid at that time.</p>`}
+        : `<p><b>Your stand will be shipped to you. Lead time is longer than for show pickup orders.</b></p><p>Shipping is not included in the stand price, and you are responsible for shipping. Before your stand ships, we get a shipping quote based on your location and send it to you. Shipping is paid before the stand ships.</p>`}
       <p>We emailed your order number and stand model to <b>${esc(email)}</b>. If it isn't in your inbox in a few minutes, check spam.</p>
       ${r.paymentUrl
         ? `<p id="redir">Taking you to secure payment for the ${esc(r.product)}…</p><a class="btn" href="${esc(r.paymentUrl)}">Continue to payment</a>`

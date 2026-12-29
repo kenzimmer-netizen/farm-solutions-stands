@@ -221,7 +221,7 @@ export default async (req) => {
       <p style="font-size:15px;line-height:1.5;margin:0 0 16px">Keep this email and bring your order number to pickup.</p>`
         : `<p style="font-size:16px;line-height:1.5;margin:0 0 12px;font-weight:bold">Your order is in. Your stand will be shipped to the address below.</p>
       <p style="font-size:15px;line-height:1.5;margin:0 0 12px">Lead time is longer than for show pickup orders, because your stand is built after those.</p>
-      <p style="font-size:15px;line-height:1.5;margin:0 0 16px">Shipping is not included in the stand price. When your stand is crated and ready to ship, we'll send you a shipping quote, and shipping is paid at that time. Keep this email for your order number.</p>`) +
+      <p style="font-size:15px;line-height:1.5;margin:0 0 16px">Shipping is not included in the stand price, and you are responsible for shipping. Before your stand ships, we get a shipping quote based on your location and send it to you. Shipping is paid before the stand ships. Keep this email for your order number.</p>`) +
       `${rows(details)}
       ${pay ? `<p style="margin:22px 0"><a href="${esc(pay)}" style="background:#f1ad1d;color:#17180f;text-decoration:none;padding:12px 20px;font-weight:bold;display:inline-block">Complete payment</a></p><p style="font-size:13px;color:#555">If you already paid, you're all set. You'll get a separate receipt from Stripe.</p>` : `<p style="font-size:15px;line-height:1.5">We'll send your payment link shortly.</p>`}
       <p style="font-size:13px;line-height:1.5;color:#555">Every stand is built to order, so all orders are final and cannot be cancelled.</p>
@@ -229,7 +229,7 @@ export default async (req) => {
     ),
     text: `Thanks, ${o.name}.\n\n${ws
       ? "Your spot is not confirmed until payment is complete. Complete your payment now to secure your stand."
-      : "Your order is in. Your stand will be shipped to the address below. Lead time is longer than for show pickup orders, because your stand is built after those.\n\nShipping is not included in the stand price. When your stand is crated and ready to ship, we\'ll send you a shipping quote, and shipping is paid at that time."}\n\nOrder number: ${orderNumber}\nStand: ${product.name}\nPrice: ${money(product.price)}\n${ws ? "Pickup: " + pickupText(show) : "Ship to: " + shipTo}\n\n${pay ? `Complete payment: ${pay}\n\n` : ""}Every stand is built to order, so all orders are final and cannot be cancelled.\n\nQuestions? Reply or call ${catalog.phone}.`,
+      : "Your order is in. Your stand will be shipped to the address below. Lead time is longer than for show pickup orders, because your stand is built after those.\n\nShipping is not included in the stand price, and you are responsible for shipping. Before your stand ships, we get a shipping quote based on your location and send it to you. Shipping is paid before the stand ships."}\n\nOrder number: ${orderNumber}\nStand: ${product.name}\nPrice: ${money(product.price)}\n${ws ? "Pickup: " + pickupText(show) : "Ship to: " + shipTo}\n\n${pay ? `Complete payment: ${pay}\n\n` : ""}Every stand is built to order, so all orders are final and cannot be cancelled.\n\nQuestions? Reply or call ${catalog.phone}.`,
   };
 
   const admin = {
@@ -247,7 +247,7 @@ export default async (req) => {
         ["State", o.state || "–"],
         ["Stand", product.name],
         ["Price", money(product.price) + (ws ? "" : " (stand only)")],
-        ws ? ["Fulfillment", `${show.short} pickup: ${pickupText(show)} (confirmed)`] : ["Fulfillment", "SHIP, extended lead time. Send the customer a shipping quote when crated."],
+        ws ? ["Fulfillment", `${show.short} pickup: ${pickupText(show)} (confirmed)`] : ["Fulfillment", "SHIP, extended lead time. Send the customer a shipping quote based on their location before shipping; customer pays shipping."],
         ...(ws ? [] : [["Ship to", shipTo]]),
         ["Notes", o.notes || "–"],
         ["Received", new Date().toLocaleString("en-US", { timeZone: "America/New_York" }) + " ET"],

@@ -13,7 +13,7 @@
         "q": "How much does shipping cost?",
         "a": [
           "Show pickup has no shipping cost.",
-          "For shipped orders, freight depends on where the stand is going. Once your stand is crated and ready, we get a freight quote and send it to you. You pay shipping then, separately from the stand."
+          "For shipped orders, the customer is responsible for shipping. Before your stand ships, we get a shipping quote based on your location and send it to you. Shipping is paid separately from the stand, before it ships."
         ]
       },
       {
