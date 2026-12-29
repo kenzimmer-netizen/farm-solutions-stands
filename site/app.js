@@ -11,7 +11,9 @@
   const showOf = (id) => catalog.shows.find((sh) => sh.id === id);
 
   function countdown() {
-    const ws = showOf("worldshow");
+    // The soonest deadline of any show still taking pickup orders (both are Feb 15, 2027).
+    const live = catalog.shows.filter((sh) => !shows[sh.id] || shows[sh.id] === "open");
+    const ws = (live.length ? live : catalog.shows).slice().sort((a, b) => Date.parse(a.deadline) - Date.parse(b.deadline))[0];
     const ms = Date.parse(ws.deadline) - Date.now();
     const days = Math.ceil(ms / 86400000);
     $("#deadline").textContent = ws.deadlineLabel;
@@ -167,10 +169,23 @@
       if (cta) cta.textContent = "Order a stand";
     }
     $("#notice").hidden = !std;
-    $("#worldshow").hidden = !open("worldshow");
-    $("#navWS").hidden = !open("worldshow");
-    $("#plateCount").hidden = !open("worldshow");
-    $("#platePTA") && ($("#platePTA").hidden = !open("pta"));
+    if (!std) {
+      // One plate for every show: each listed as a choice, a closed one marked as such.
+      const word = (id) => shows[id] === "soldout" ? "Sold out" : "Ordering closed";
+      $("#plateTitle").textContent = "2027 Show Pickups";
+      $("#plateRows").innerHTML = [
+        ["Order by", `<span id="deadline"></span>`],
+        ["Your choice", catalog.shows.filter((sh) => open(sh.id)).length > 1 ? "Pick up at either show, or have it shipped" : "Pick up at the show, or have it shipped"],
+        ...catalog.shows.slice().sort((a, b) => Date.parse(a.when.replace(/–\d+/, "")) - Date.parse(b.when.replace(/–\d+/, ""))).map((sh) => [esc(sh.short), open(sh.id)
+          ? `${esc(sh.place.split(", ").slice(-2).join(", "))} · ${esc(sh.when)}`
+          : `${esc(word(sh.id))}`]),
+        ["Shipping", "None for show pickup. Trailered in, handed over in person"],
+      ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+      countdown();
+    }
+    $("#worldshow").hidden = !anyOpen;
+    $("#navWS").hidden = !anyOpen;
+    $("#plateCount").hidden = !anyOpen;
     cards();
     modelOptions();
     deliveryOptions();
