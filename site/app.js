@@ -185,7 +185,7 @@
     $("#deliveryOpts").innerHTML = catalog.shows.map((sh) => shows[sh.id] === "open"
       ? `<label class="opt">
           <input type="radio" name="delivery" value="${esc(sh.id)}"${keep === sh.id ? " checked" : ""}>
-          <span><b>${esc(sh.name)}</b><small>Pick up in ${esc(sh.place)}, ${esc(sh.when)}. No shipping cost. Order by ${esc(sh.deadlineLabel)}.</small></span>
+          <span><b>${esc(sh.name)}</b><small>Pick up at ${esc(sh.place)}, ${esc(sh.when)}. No shipping cost. Order by ${esc(sh.deadlineLabel)}.</small></span>
         </label>`
       : `<div class="opt off" role="note">
           <span class="ind" aria-hidden="true">✕</span>

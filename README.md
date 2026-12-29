@@ -26,7 +26,7 @@ All product content lives in **`site/products.json`**. The page and the order fu
 | `details` | Longer description shown in the Details window. Separate paragraphs with a blank line. |
 | `specs` | Spec rows, such as `[{"label":"Lift capacity","value":"…"}]`. They show on the card once added. |
 | `summary`, `price` | Card text and price. The price shown in emails comes from here too. |
-| `shows` | Pickup locations: `id`, `name`, `short`, `place`, `when`, `deadline` (UTC), `deadlineLabel`, `limit`. World Show: 15 stands, `2027-02-16T05:00:00Z` (Feb 15, 11:59 pm Eastern). PTA Show: 5 stands, `2027-02-02T05:00:00Z` (Feb 1, 11:59 pm Eastern). |
+| `shows` | Pickup locations (both close Feb 15, 2027, or when full): `id`, `name`, `short`, `place`, `when`, `deadline` (UTC), `deadlineLabel`, `limit`. World Show: 15 stands, `2027-02-16T05:00:00Z` (Feb 15, 11:59 pm Eastern). PTA Show: 5 stands, `2027-02-16T05:00:00Z` (Feb 15, 11:59 pm Eastern). |
 | `email` | Contact email shown on the site and used as the reply-to on customer emails. |
 
 **Important:** in each Stripe Payment Link, set the price to match `price`, turn on "Collect phone" if you like, and set the confirmation page to show a message (or redirect back to the site).
