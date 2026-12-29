@@ -224,11 +224,12 @@ export default async (req) => {
       <p style="font-size:15px;line-height:1.5;margin:0 0 16px">Shipping is not included in the stand price. When your stand is crated and ready to ship, we'll send you a shipping quote, and shipping is paid at that time. Keep this email for your order number.</p>`) +
       `${rows(details)}
       ${pay ? `<p style="margin:22px 0"><a href="${esc(pay)}" style="background:#f1ad1d;color:#17180f;text-decoration:none;padding:12px 20px;font-weight:bold;display:inline-block">Complete payment</a></p><p style="font-size:13px;color:#555">If you already paid, you're all set. You'll get a separate receipt from Stripe.</p>` : `<p style="font-size:15px;line-height:1.5">We'll send your payment link shortly.</p>`}
+      <p style="font-size:13px;line-height:1.5;color:#555">Every stand is built to order, so all orders are final and cannot be cancelled.</p>
       <p style="font-size:15px;line-height:1.5">Questions? Reply to this email or call ${esc(catalog.phone)}.</p>`
     ),
     text: `Thanks, ${o.name}.\n\n${ws
       ? "Your spot is not confirmed until payment is complete. Complete your payment now to secure your stand."
-      : "Your order is in. Your stand will be shipped to the address below. Lead time is longer than for show pickup orders, because your stand is built after those.\n\nShipping is not included in the stand price. When your stand is crated and ready to ship, we\'ll send you a shipping quote, and shipping is paid at that time."}\n\nOrder number: ${orderNumber}\nStand: ${product.name}\nPrice: ${money(product.price)}\n${ws ? "Pickup: " + pickupText(show) : "Ship to: " + shipTo}\n\n${pay ? `Complete payment: ${pay}\n\n` : ""}Questions? Reply or call ${catalog.phone}.`,
+      : "Your order is in. Your stand will be shipped to the address below. Lead time is longer than for show pickup orders, because your stand is built after those.\n\nShipping is not included in the stand price. When your stand is crated and ready to ship, we\'ll send you a shipping quote, and shipping is paid at that time."}\n\nOrder number: ${orderNumber}\nStand: ${product.name}\nPrice: ${money(product.price)}\n${ws ? "Pickup: " + pickupText(show) : "Ship to: " + shipTo}\n\n${pay ? `Complete payment: ${pay}\n\n` : ""}Every stand is built to order, so all orders are final and cannot be cancelled.\n\nQuestions? Reply or call ${catalog.phone}.`,
   };
 
   const admin = {

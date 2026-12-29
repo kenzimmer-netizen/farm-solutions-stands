@@ -5,14 +5,14 @@
       {
         "q": "How long does shipping take?",
         "a": [
-          "World Show orders aren't shipped. Order by February 15, 2027 and we build your stand over the winter, then hand it to you in person at the World Taxidermy Championships in Coralville, Iowa, April 13–17, 2027.",
-          "Shipped orders are built to order and take longer than the World Show batch. Call or email us for the current lead time."
+          "Show pickup orders aren't shipped. Order by February 15, 2027 and we build your stand over the winter, then hand it to you in person at the show you chose: the Pennsylvania Taxidermy Association Show at the Kovalchick Convention and Athletic Complex in Indiana, PA, March 18–21, 2027, or the World Taxidermy Championships in Coralville, Iowa, April 13–17, 2027.",
+          "Shipped orders are built to order and take longer than show pickup orders. Call or email us for the current lead time."
         ]
       },
       {
         "q": "How much does shipping cost?",
         "a": [
-          "World Show pickup has no shipping cost.",
+          "Show pickup has no shipping cost.",
           "For shipped orders, freight depends on where the stand is going. Once your stand is crated and ready, we get a freight quote and send it to you. You pay shipping then, separately from the stand."
         ]
       },
@@ -102,14 +102,15 @@
       {
         "q": "What if my order arrives damaged?",
         "a": [
-          "World Show stands are handed over in person, so look it over with us at pickup.",
+          "Show pickup stands are handed over in person, so look it over with us at pickup.",
           "For shipped stands, inspect the crate and stand before you sign for the delivery. Note any damage on the delivery receipt, take photos, and call or email us right away."
         ]
       },
       {
         "q": "Can I cancel my order?",
         "a": [
-          "Orders cancelled before the stand ships or is picked up at the World Show receive a full refund minus a processing fee. Once a stand has shipped or been picked up, it cannot be cancelled."
+          "No. Every stand is built to order, so all orders are final and cannot be cancelled once placed.",
+          "If your stand arrives damaged or defective, see our return policy above."
         ]
       }
     ]
